@@ -1,14 +1,11 @@
 #ifndef EEZ_LVGL_UI_EVENTS_H
 #define EEZ_LVGL_UI_EVENTS_H
 
-#include <lvgl/lvgl.h>
+#include <lvgl.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-extern void action_action(lv_event_t * e);
-extern void action_btn(lv_event_t * e);
 
 #ifdef __cplusplus
 }

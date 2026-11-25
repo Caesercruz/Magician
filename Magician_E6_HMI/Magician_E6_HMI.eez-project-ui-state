@@ -1,7 +1,8 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[Screen.eez-project]:/userPages/0",
-    "selectedStyleObject": "[Screen.eez-project]:/lvglStyles/styles/-1",
+    "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/0",
+    "selectedStyleObject": "[Magician_E6_HMI.eez-project]:/lvglStyles/styles/-1",
+    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/0",
     "subnavigationSelectedItems": {}
   },
   "layoutModel": {
@@ -23,7 +24,7 @@
           {
             "type": "border",
             "selected": 0,
-            "size": 128.5,
+            "size": 240,
             "location": "right",
             "children": [
               {
@@ -111,16 +112,16 @@
         ],
         "layout": {
           "type": "row",
-          "id": "#27f79b96-6397-4eaa-b929-8b5b97d5754d",
+          "id": "#ad3b3988-c0c8-4f3e-b269-f4330b9e2a49",
           "children": [
             {
               "type": "row",
-              "id": "#edfce96e-755d-493d-a8df-eac00678b9ab",
+              "id": "#21adb31e-af82-49a5-8cb0-849b0b8045d9",
               "weight": 15,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#f2b75036-9617-4d1d-bc9d-ed0e49940266",
+                  "id": "#786a067b-30a0-4673-a0b7-e8eed5254b93",
                   "weight": 1,
                   "enableClose": false,
                   "children": [
@@ -152,13 +153,13 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#bd35849d-a78d-474f-ba9b-1e111b899b91",
+                  "id": "#5422b062-b195-44d8-9c42-a1bf4c122849",
                   "weight": 1,
                   "enableClose": false,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#b0f4235f-742e-4da6-ab3b-a50ffc4c9e3e",
+                      "id": "#1e95058f-c78f-41a7-8330-bd3c9017972e",
                       "name": "Widgets Structure",
                       "component": "flow-structure",
                       "enableClose": false,
@@ -168,7 +169,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#0877636b-decc-47ee-af45-5b162de03ef4",
+                  "id": "#53c29fa9-5faf-4233-b1e7-9d59c193b1d4",
                   "weight": 1,
                   "enableClose": false,
                   "children": [
@@ -187,44 +188,45 @@
             {
               "type": "tabset",
               "id": "EDITORS",
-              "weight": 65,
+              "weight": 52.74139378673384,
               "selected": 1,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
               "children": [
                 {
                   "type": "tab",
-                  "id": "#a793b5df-c967-45e4-93c4-e4df44e933be",
+                  "id": "#34b29d0f-341b-4c12-ba30-568d8dafe066",
                   "name": "Settings",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[Screen.eez-project]:/settings",
-                    "subObjectPath": "[Screen.eez-project]:/settings",
+                    "objectPath": "[Magician_E6_HMI.eez-project]:/settings",
+                    "subObjectPath": "[Magician_E6_HMI.eez-project]:/settings",
                     "permanent": false
                   },
                   "icon": "material:settings"
                 },
                 {
                   "type": "tab",
-                  "id": "#5c3933d8-4dcb-42b7-9602-7c1bb9368a32",
+                  "id": "#5d4174cb-0398-4633-a9ee-726c0a00f446",
                   "name": "Main",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[Screen.eez-project]:/userPages/0",
+                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/0",
                     "permanent": false
                   },
                   "icon": "svg:page"
                 }
-              ]
+              ],
+              "active": true
             },
             {
               "type": "row",
-              "id": "#219e651c-dc72-49cf-b272-3c391e7a6ae1",
-              "weight": 20,
+              "id": "#d0e91c45-ae70-4eb7-9c6f-7e8659b0dde6",
+              "weight": 32.25860621326616,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#e857d4e7-79df-40b4-9ce3-6dbe85901a81",
+                  "id": "#d35bf137-0a41-4f02-862f-5d58b4670a44",
                   "weight": 2,
                   "children": [
                     {
@@ -239,7 +241,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#dbbb39dc-b63a-4b8a-ba8d-106dfb6a587c",
+                  "id": "#bae0387a-5ab4-4f69-b8ef-88aef74edabb",
                   "weight": 1,
                   "children": [
                     {
@@ -250,8 +252,7 @@
                       "enableClose": false,
                       "icon": "svg:components"
                     }
-                  ],
-                  "active": true
+                  ]
                 }
               ]
             }
@@ -323,11 +324,11 @@
         ],
         "layout": {
           "type": "row",
-          "id": "#65a19eff-48aa-42c8-9b53-dfb8b1ae2046",
+          "id": "#821b68f1-5a29-4a49-9d17-a94760a46bc5",
           "children": [
             {
               "type": "tabset",
-              "id": "#583415c0-23d4-47b4-8d75-2a82b566b62f",
+              "id": "#c0db3dce-8da3-4f9f-aa3b-9ef20038beec",
               "weight": 0,
               "enableClose": false,
               "children": [
@@ -352,7 +353,7 @@
             },
             {
               "type": "tabset",
-              "id": "#604dc57c-870a-4967-bcad-3f50888f223e",
+              "id": "#8bf80123-c205-476a-8905-3707e4809701",
               "weight": 0,
               "children": [
                 {
@@ -381,18 +382,19 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#e4bd076d-4e4b-4a70-9c2a-7227e90e16a7",
+          "id": "#c2d3b5e0-04f2-45cd-91a0-e43061751869",
           "children": [
             {
               "type": "row",
-              "id": "#22532c3c-98e4-407c-af8b-a304d0e61221",
+              "id": "#c964bdff-12b3-43ff-a711-308a304cf04d",
               "weight": 0,
               "width": 320,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#3b27cd20-535b-4a11-92ea-e9a17ec0429c",
+                  "id": "#93b73625-a52b-4b88-95f8-0971c2875423",
                   "weight": 1,
+                  "selected": 2,
                   "children": [
                     {
                       "type": "tab",
@@ -422,12 +424,12 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#a9f655ac-9685-4f7d-9eae-1bdc6b16e776",
+                  "id": "#58981be2-80a8-49b2-a61a-68cc317e64d8",
                   "weight": 1,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#af03b161-8623-4a92-873f-40d866ecd826",
+                      "id": "#7aec12b9-07b0-4ae9-8213-5e7bfa256f68",
                       "name": "Active Flows",
                       "component": "active-flows",
                       "enableClose": false,
@@ -437,12 +439,12 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#d89acebb-2fec-42a9-8ce0-9da8f3d75e0d",
+                  "id": "#d4b2d939-80d1-4edb-bffa-e465a98fbed5",
                   "weight": 2,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#c59ee120-fc34-40e4-8162-206e38902309",
+                      "id": "#f4c01a1a-92ff-489b-9e69-a48b153b1c00",
                       "name": "Watch",
                       "component": "watch",
                       "enableClose": false,
@@ -456,25 +458,37 @@
               "type": "tabset",
               "id": "RUNTIME-EDITORS",
               "weight": 1,
-              "selected": -1,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
-              "children": []
+              "children": [
+                {
+                  "type": "tab",
+                  "id": "#728e723c-6990-498f-8dfd-4fea929c8268",
+                  "name": "Main",
+                  "component": "editor",
+                  "config": {
+                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/0",
+                    "permanent": false
+                  },
+                  "icon": "svg:page"
+                }
+              ],
+              "active": true
             },
             {
               "type": "row",
-              "id": "#97e5ef21-b146-41fb-a134-c51755d8196b",
+              "id": "#1d7c6b0e-2768-4567-817f-7c32bfc283f9",
               "weight": 0,
               "width": 320,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#1838f15a-00ad-456d-a296-6ea61291760e",
+                  "id": "#4904b685-7ed5-4520-881e-ef0da784d075",
                   "weight": 1,
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#95ab1f53-87c3-438a-abd3-79a0ff1ac472",
+                      "id": "#ad863e7c-ac89-4fe6-ba1c-8a6e4ffb0b32",
                       "name": "Queue",
                       "component": "queue",
                       "enableClose": false,
@@ -492,7 +506,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#2c07a4e0-ef57-4c54-beeb-cc7744356e0a",
+                  "id": "#152538ea-6f00-4ddd-ad3c-060149329c49",
                   "weight": 2,
                   "children": [
                     {
@@ -523,11 +537,11 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#fde56832-a98c-4eba-88c3-f82540865e28",
+          "id": "#0956c958-14ce-4ea1-adda-5fb55ad600cb",
           "children": [
             {
               "type": "tabset",
-              "id": "#24627aa0-3382-4d01-a48a-aaede4f4b15c",
+              "id": "#14f9698b-0dab-4612-a464-e5ee837b46ec",
               "weight": 70,
               "enableDrop": false,
               "enableDrag": false,
@@ -546,12 +560,12 @@
             },
             {
               "type": "row",
-              "id": "#d24a3341-dc2b-4e53-87d5-e727e781b341",
+              "id": "#f5193ac2-3cdd-47c1-8d86-713c8949dd86",
               "weight": 30,
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#51954274-7db4-4335-a517-2e5ed5fe1432",
+                  "id": "#2e6cb04b-2c83-4523-aef3-ef2f564fb51d",
                   "weight": 50,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -570,7 +584,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#5a974b52-35cd-4b0d-88ec-53abf097cc1c",
+                  "id": "#568aee10-a206-4b3f-9b14-aaa41acfab52",
                   "weight": 50,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -605,15 +619,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#45e6b80b-baa2-40b2-a3d0-792169d653ee",
+          "id": "#e40347b2-ec05-4a9b-b59e-715f916f7303",
           "children": [
             {
               "type": "row",
-              "id": "#4222b59a-1dad-49b1-86a5-c0aae72b8935",
+              "id": "#f6507e6c-c1c4-4d5b-9609-8d97e2039130",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#f8599510-90ec-4948-a7d2-c8dd225e2975",
+                  "id": "#e411f890-2d33-499a-b602-acb9b899639e",
                   "weight": 75,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -622,16 +636,17 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#fc886241-c7ed-433c-9237-ed6083f3036f",
+                      "id": "#7fab932f-6953-4754-b17c-6247e3c4e25c",
                       "name": "Bitmaps",
                       "component": "bitmaps",
                       "enableClose": false
                     }
-                  ]
+                  ],
+                  "active": true
                 },
                 {
                   "type": "tabset",
-                  "id": "#2e9de291-c814-477d-8a11-7eb4673dc2a1",
+                  "id": "#0c152881-9343-4990-9783-01bb9700e0eb",
                   "weight": 25,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -640,7 +655,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#0b7a3703-e357-4bfe-b994-30223236e233",
+                      "id": "#2d6e3029-9e55-4b28-878f-c2ab42b04ae4",
                       "name": "Preview",
                       "component": "preview",
                       "enableClose": false
@@ -665,11 +680,11 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#07ed53e2-e2d5-4d17-b443-01ccb816d218",
+          "id": "#b4c43870-34a1-4cef-95c5-b8ce0631bc4e",
           "children": [
             {
               "type": "tabset",
-              "id": "#b6967c92-65ed-4436-bc7d-859b71782680",
+              "id": "#15532a59-c298-4bcd-bf4b-5cc4229cd01a",
               "enableDrop": false,
               "enableDrag": false,
               "enableClose": false,
@@ -677,7 +692,7 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#eb20954a-c2cf-4999-82f0-be2e2325baf8",
+                  "id": "#b9bf4501-1526-45de-b759-a6aa94538554",
                   "component": "glyphs",
                   "enableClose": false
                 }
@@ -685,7 +700,7 @@
             },
             {
               "type": "tabset",
-              "id": "#8fa3836c-ef98-4c78-b648-e0e48f1e4bbc",
+              "id": "#b194a971-2320-43c4-8882-a64292db6d79",
               "enableDrop": false,
               "enableDrag": false,
               "enableClose": false,
@@ -693,7 +708,7 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#58bda713-d17a-40ae-94ab-96dddb1a62fe",
+                  "id": "#269418de-5d71-452a-986d-149b99ec00db",
                   "component": "editor",
                   "enableClose": false
                 }
@@ -715,15 +730,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#e54c3e27-0b68-41ca-a66a-43427da6c838",
+          "id": "#f291489d-67b0-43ea-827c-f7c63e26491b",
           "children": [
             {
               "type": "row",
-              "id": "#ede8c534-82d7-45bd-8c8d-21f2c80a45cb",
+              "id": "#11724369-9b67-450a-ba32-1f5eb879a815",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#a67690b7-aee5-44e3-82a6-2ed6de062d23",
+                  "id": "#f3e536a2-2ada-431d-8c6e-e66708f09b94",
                   "children": [
                     {
                       "type": "tab",
@@ -743,7 +758,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#aec54d25-18e5-4108-ae78-a06031061525",
+                  "id": "#48ecb081-1a53-4dbd-a3cc-9bdcd5205b69",
                   "children": [
                     {
                       "type": "tab",
@@ -772,15 +787,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#9d51104b-4ed7-4e92-84a4-12a1b67ed3fd",
+          "id": "#2bbf2e84-5c1c-4f64-a49a-14a9ee7d615f",
           "children": [
             {
               "type": "row",
-              "id": "#7602fc7c-14c6-4a94-ac3c-3216e07e863b",
+              "id": "#e00018e9-224d-4771-b625-5367e8987f1e",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#e8848e52-e2ad-4215-b621-8e8cd88b0a5b",
+                  "id": "#8c89f105-c535-4826-a559-ef4e5f0631b0",
                   "weight": 75,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -789,7 +804,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#e9c589ee-8907-40eb-9bf9-006d38c311de",
+                      "id": "#8e8b3161-cafd-4400-be50-34a2905dca9e",
                       "name": "Styles",
                       "component": "styles",
                       "enableClose": false
@@ -798,7 +813,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#6f5ac6d5-442e-4388-9e2f-00d3798b7caa",
+                  "id": "#87fd86e5-bc26-45a4-a5b8-d090f549009b",
                   "weight": 25,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -807,7 +822,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#831e2a5c-7323-41b8-929d-87506da28ffe",
+                      "id": "#81eb8751-f3c4-4ecd-82b9-bcfb928cdde0",
                       "name": "Preview",
                       "component": "preview",
                       "enableClose": false
@@ -832,15 +847,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#e3c9dd16-b586-43cc-8be2-8770c876f33f",
+          "id": "#ddd6ba54-313e-4719-bc22-2f24568e2ade",
           "children": [
             {
               "type": "row",
-              "id": "#19b4f315-a29b-4512-8507-cc9db25fdd07",
+              "id": "#ad921e0d-1820-4ddc-9633-dd374f9fb926",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#548e1883-e519-4c37-a0e4-8953f8ddbff9",
+                  "id": "#5b78aad0-0d07-42f6-b088-949f3877e29c",
                   "weight": 75,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -849,7 +864,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#5b3d9e51-8cee-4d9e-abd7-855e3e842719",
+                      "id": "#e5158960-bd6c-4c28-9b12-9b980dacf995",
                       "name": "Styles",
                       "component": "styles",
                       "enableClose": false
@@ -859,7 +874,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#772a160c-f899-4684-a524-b4e2447c063e",
+                  "id": "#49b6bc5b-bc1e-46f9-9f2f-de416a3e5d1e",
                   "weight": 25,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -868,7 +883,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#e66326c1-d493-4f09-b649-fb27660c2dbc",
+                      "id": "#8a70eb1a-b657-4d01-8564-22083719d941",
                       "name": "Preview",
                       "component": "preview",
                       "enableClose": false
@@ -893,15 +908,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#2fd9288b-5677-495b-b19a-e4885e9f0d07",
+          "id": "#978ecbef-5d15-4d42-b0b7-cbf2460d6342",
           "children": [
             {
               "type": "row",
-              "id": "#5391ca71-502e-44c2-ad56-e9dabdab2223",
+              "id": "#549c3c19-e7dc-4743-adfa-ec1a763f74c4",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#885a481c-cb6f-45e6-ada9-6628f1ba527e",
+                  "id": "#630e974c-ba10-45f0-8609-4d5a23c02adb",
                   "enableDrop": false,
                   "enableDrag": false,
                   "enableClose": false,
@@ -909,7 +924,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#30f85192-7b32-499a-81f3-d98eea54190a",
+                      "id": "#3f25cb5f-d73b-47ce-bdda-f1ab1becd884",
                       "component": "themes",
                       "enableClose": false
                     }
@@ -917,7 +932,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#de4de916-80be-4322-8856-68eb58d90557",
+                  "id": "#b83a2cd7-7c77-4b2f-969c-fd0a889262fe",
                   "enableDrop": false,
                   "enableDrag": false,
                   "enableClose": false,
@@ -925,7 +940,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#22655511-9d24-488c-82d2-af62f13a409e",
+                      "id": "#85cb18af-3abf-4ada-b94b-a5c8426d276d",
                       "component": "colors",
                       "enableClose": false
                     }
@@ -949,15 +964,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#89e5035a-95e6-413a-90b9-e498de08705f",
+          "id": "#c380ded5-218e-4466-b48a-c794b519df64",
           "children": [
             {
               "type": "row",
-              "id": "#445841c9-39c9-4607-b119-7b8e1e27624f",
+              "id": "#99124eb9-bf8e-4b7a-8c3f-e0db947d8a83",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#13ec3139-6fd2-4f67-9129-7775cfdaa73a",
+                  "id": "#b4520fa4-e4ec-4862-8c48-5cb5663888c4",
                   "children": [
                     {
                       "type": "tab",
@@ -970,7 +985,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#7a29be74-4550-438f-8aed-f490c14f7ee5",
+                  "id": "#b6d74956-0295-4527-99ef-b0769638d2cc",
                   "children": [
                     {
                       "type": "tab",
@@ -983,7 +998,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#761c4311-b706-4841-ae63-8e3ce66c3ee0",
+                  "id": "#16d77079-bd83-4bf1-a04c-7910d3f1ccec",
                   "children": [
                     {
                       "type": "tab",
@@ -1012,15 +1027,15 @@
         "borders": [],
         "layout": {
           "type": "row",
-          "id": "#23a04ca8-cdbf-4d5f-b81b-4872407e609c",
+          "id": "#b0c6b579-552c-4943-bbc3-0d4e55a7420c",
           "children": [
             {
               "type": "row",
-              "id": "#b2232ed1-96b7-4f21-8364-1d856c558a5f",
+              "id": "#5eec070a-b0b3-450b-ae39-5a0cdc616ed4",
               "children": [
                 {
                   "type": "tabset",
-                  "id": "#6374af0b-defc-497b-b56e-85867dbd4e5a",
+                  "id": "#6a45b1fc-997e-47fd-995d-cbf161f7b550",
                   "weight": 50,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -1029,7 +1044,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#54dc66c4-423f-4ce8-b6fb-a0a3504cb906",
+                      "id": "#c6b654ed-de11-4514-b424-9f2f2efc6af3",
                       "name": "Groups",
                       "component": "groups",
                       "enableClose": false
@@ -1038,7 +1053,7 @@
                 },
                 {
                   "type": "tabset",
-                  "id": "#0ee02a83-9c72-4954-8f7c-2deccf828552",
+                  "id": "#b6d703c6-e1d6-45ca-a140-8a6cc3b5e18a",
                   "weight": 50,
                   "enableDrop": false,
                   "enableDrag": false,
@@ -1047,7 +1062,7 @@
                   "children": [
                     {
                       "type": "tab",
-                      "id": "#b52729b8-7479-45f1-9e67-6cabf679f8a1",
+                      "id": "#3271bae2-e4a8-4750-8af9-d44d506b173f",
                       "name": "Group Widgets",
                       "component": "order",
                       "enableClose": false
@@ -1064,19 +1079,24 @@
   "selectedBuildConfiguration": "Default",
   "features": {},
   "objects": {
-    "[Screen.eez-project]:/userPages/0[flow-state]": {
+    "[Magician_E6_HMI.eez-project]:/userPages/0[flow-state]": {
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "1": {}
+          "0": {
+            "0": {}
+          },
+          "4": {},
+          "5": {},
+          "7": {}
         }
       },
       "transform": {
         "translate": {
-          "x": -400.7076712275274,
-          "y": -260.21517412935424
+          "x": -411.79166666666663,
+          "y": -293.25000000000006
         },
-        "scale": 1
+        "scale": 0.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1085,7 +1105,7 @@
         "scrollLeft": 0
       }
     },
-    "[Screen.eez-project]:/lvglStyles/styles[tree-state]": {
+    "[Magician_E6_HMI.eez-project]:/lvglStyles/styles[tree-state]": {
       "0": {}
     }
   },
@@ -1104,11 +1124,11 @@
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
   "lvglExpandedPropertiesGroup": [
-    "TEXT",
-    "MARGIN"
+    "BACKGROUND"
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 1,
-  "implementationLanguage": "C"
+  "flowZoom": 0.75,
+  "implementationLanguage": "C",
+  "openDialogDefaultPath": "C:\\Users\\duart\\OneDrive\\Documentos\\PlatformIO\\Projects\\TFT_Magician_E6_HMI\\src\\ui"
 }

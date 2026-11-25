@@ -1,7 +1,7 @@
 #ifndef EEZ_LVGL_UI_SCREENS_H
 #define EEZ_LVGL_UI_SCREENS_H
 
-#include <lvgl/lvgl.h>
+#include <lvgl.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -17,7 +17,15 @@ enum ScreensEnum {
 
 typedef struct _objects_t {
     lv_obj_t *main;
-    lv_obj_t *obj0;
+    lv_obj_t *home_bar;
+    lv_obj_t *home_label;
+    lv_obj_t *start;
+    lv_obj_t *start_label;
+    lv_obj_t *estado_maquina_label;
+    lv_obj_t *stop;
+    lv_obj_t *stop_label;
+    lv_obj_t *estado_maquina;
+    lv_obj_t *cenfim;
 } objects_t;
 
 extern objects_t objects;
