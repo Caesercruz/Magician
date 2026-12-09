@@ -36,6 +36,21 @@ static void reset_clicked(lv_event_t *event)
         dobot_reset();
 }
 
+static void popup_btn_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED)
+        return;
+
+    // Close popup
+    lv_obj_set_width(objects.popup, LV_PCT(0));
+
+    // Notify Dobot
+    if (!dobot_send_message("POPUP_CLOSED"))
+    {
+        Serial.println("[TCP] Failed to notify Dobot");
+    }
+}
+
 // ============================================================
 // Setup
 // ============================================================
@@ -78,8 +93,7 @@ void setup()
     Serial.println("[INIT] Initializing LVGL");
 
     ESP_ERROR_CHECK(
-        lvgl_port_init(panel_handle, tp_handle)
-    );
+        lvgl_port_init(panel_handle, tp_handle));
 
     // EEZ Studio UI
 
@@ -93,32 +107,44 @@ void setup()
             objects.start,
             start_clicked,
             LV_EVENT_CLICKED,
-            nullptr
-        );
+            nullptr);
 
         lv_obj_add_event_cb(
             objects.stop,
             stop_clicked,
             LV_EVENT_CLICKED,
-            nullptr
-        );
+            nullptr);
 
         lv_obj_add_event_cb(
             objects.reset,
             reset_clicked,
             LV_EVENT_CLICKED,
-            nullptr
-        );
+            nullptr);
+
+        lv_obj_add_event_cb(
+            objects.popup_btn,
+            popup_btn_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
 
         lv_label_set_text(
             objects.estado_maquina,
-            "Connecting..."
-        );
+            "Connecting...");
 
         lvgl_port_unlock();
     }
 
     // Initialize Dobot module.
+
+    // Give Dobot module the UI label references.
+
+    dobot_set_ui_labels(
+        objects.estado_maquina,
+        objects.start_label,
+        objects.stop_label,
+        objects.reset_label);
+
+    // Initialize Dobot module and Ethernet.
 
     if (!dobot_init())
     {
@@ -128,8 +154,7 @@ void setup()
         {
             lv_label_set_text(
                 objects.estado_maquina,
-                "Communication error"
-            );
+                "Communication error");
 
             lvgl_port_unlock();
         }
@@ -137,14 +162,9 @@ void setup()
         return;
     }
 
-    // Give Dobot module the UI label references.
+    // Start TCP server for messages from the Dobot.
 
-    dobot_set_ui_labels(
-        objects.estado_maquina,
-        objects.start_label,
-        objects.stop_label,
-        objects.reset_label
-    );
+    robotMessagesInit();
 
     Serial.println("[INIT] Setup completed");
 }
@@ -155,5 +175,6 @@ void setup()
 
 void loop()
 {
+    robotMessagesUpdate();
     delay(10);
 }

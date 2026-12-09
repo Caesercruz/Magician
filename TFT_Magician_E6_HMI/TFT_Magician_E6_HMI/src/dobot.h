@@ -3,6 +3,7 @@
 #define DOBOT_H
 
 #include <Arduino.h>
+#include <lvgl.h>
 
 // Initialize the Dobot communication and background task.
 bool dobot_init();
@@ -20,4 +21,7 @@ void dobot_set_ui_labels(
     lv_obj_t *resetLabel
 );
 
+void robotMessagesInit();
+void robotMessagesUpdate();
+bool dobot_send_message(const char *message);
 #endif

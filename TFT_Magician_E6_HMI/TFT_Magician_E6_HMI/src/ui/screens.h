@@ -17,9 +17,11 @@ enum ScreensEnum {
 
 typedef struct _objects_t {
     lv_obj_t *main;
+    lv_obj_t *background;
     lv_obj_t *header;
     lv_obj_t *home_bar;
     lv_obj_t *home_label;
+    lv_obj_t *body;
     lv_obj_t *cenfim;
     lv_obj_t *estado_maquina_label;
     lv_obj_t *start;
@@ -28,9 +30,13 @@ typedef struct _objects_t {
     lv_obj_t *reset_label;
     lv_obj_t *stop;
     lv_obj_t *stop_label;
-    lv_obj_t *estado_maquina;
     lv_obj_t *play;
     lv_obj_t *play_label;
+    lv_obj_t *estado_maquina;
+    lv_obj_t *popup;
+    lv_obj_t *popup_title;
+    lv_obj_t *popup_btn;
+    lv_obj_t *pupup_label;
 } objects_t;
 
 extern objects_t objects;

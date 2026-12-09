@@ -5,6 +5,7 @@
 #include <Ethernet.h>
 #include <lvgl.h>
 #include "lvgl_port.h"
+#include "ui/ui.h"
 
 // ============================================================
 // Ethernet / Dobot configuration
@@ -16,8 +17,7 @@
 #define ETH_CS 6
 
 static byte mac[] = {
-    0x02, 0xE6, 0x00, 0x00, 0x00, 0x10
-};
+    0x02, 0xE6, 0x00, 0x00, 0x00, 0x10};
 
 static IPAddress localIP(192, 168, 200, 10);
 static IPAddress robotIP(192, 168, 200, 1);
@@ -41,11 +41,20 @@ static lv_obj_t *startLabel = nullptr;
 static lv_obj_t *stopLabel = nullptr;
 static lv_obj_t *resetLabel = nullptr;
 
+static unsigned long lastLabelMessageTime = 0;
+static const unsigned long LABEL_COOLDOWN = 2000;
+
 // ============================================================
 // Command queue
 // ============================================================
 
-enum class RobotCommand : uint8_t {
+static constexpr uint16_t PROJECT_REGISTER = 3095;
+
+static constexpr uint16_t MAIN_PROJECT = 0;
+static constexpr uint16_t HOME_PROJECT = 1;
+
+enum class RobotCommand : uint8_t
+{
     Start,
     Stop,
     Reset
@@ -77,6 +86,11 @@ static void setLabel(
         lv_label_set_text(label, text);
         lvgl_port_unlock();
     }
+}
+
+static bool statusCooldownActive()
+{
+    return millis() - lastLabelMessageTime < LABEL_COOLDOWN;
 }
 
 // ============================================================
@@ -147,8 +161,7 @@ static bool writeRobotCoil(
         (uint8_t)(address >> 8),
         (uint8_t)(address & 0xFF),
         (uint8_t)(value ? 0xFF : 0x00),
-        0x00
-    };
+        0x00};
 
     if (client.write(request, sizeof(request)) != sizeof(request))
     {
@@ -161,8 +174,7 @@ static bool writeRobotCoil(
     bool success = readExact(
         client,
         response,
-        sizeof(response)
-    );
+        sizeof(response));
 
     client.stop();
 
@@ -176,6 +188,62 @@ static bool writeRobotCoil(
            response[9] == request[9] &&
            response[10] == request[10] &&
            response[11] == request[11];
+}
+
+static bool writeRobotRegister(
+    uint16_t address,
+    uint16_t value)
+{
+    EthernetClient client;
+
+    if (!client.connect(robotIP, MODBUS_PORT))
+    {
+        Serial.println("[MODBUS] Register connection failed");
+        client.stop();
+        return false;
+    }
+
+    uint16_t id = nextTransactionID();
+
+    // Modbus function 0x06: Write Single Holding Register.
+    uint8_t request[12] = {
+        (uint8_t)(id >> 8),
+        (uint8_t)(id & 0xFF),
+        0x00, 0x00,
+        0x00, 0x06,
+        MODBUS_UNIT_ID,
+        0x06,
+        (uint8_t)(address >> 8),
+        (uint8_t)(address & 0xFF),
+        (uint8_t)(value >> 8),
+        (uint8_t)(value & 0xFF)};
+
+    if (client.write(request, sizeof(request)) != sizeof(request))
+    {
+        client.stop();
+        return false;
+    }
+
+    uint8_t response[12];
+
+    bool received = readExact(
+        client,
+        response,
+        sizeof(response));
+
+    client.stop();
+
+    if (!received)
+        return false;
+
+    // A successful 0x06 response echoes the request.
+    for (size_t i = 0; i < sizeof(request); i++)
+    {
+        if (response[i] != request[i])
+            return false;
+    }
+
+    return true;
 }
 
 // ============================================================
@@ -209,29 +277,31 @@ static bool pulseRobotCoil(
     return true;
 }
 
-static bool enableRobot()
-{
-    return pulseRobotCoil(ENABLE_COIL, "Enable");
-}
-
 static bool startProgram()
 {
     return pulseRobotCoil(START_COIL, "Start program");
 }
 
-static bool stopRobot()
+static bool selectAndStartProject(
+    uint16_t project,
+    const char *name)
 {
-    return pulseRobotCoil(STOP_COIL, "Stop");
-}
+    Serial.print("[DOBOT] Selecting project: ");
+    Serial.println(name);
 
-static bool resetRobot()
-{
-    return pulseRobotCoil(RESET_COIL, "Clear alarm");
-}
+    if (!writeRobotRegister(PROJECT_REGISTER, project))
+    {
+        Serial.println("[DOBOT] Project selection failed");
+        return false;
+    }
 
-// ============================================================
-// Read robot status
-// ============================================================
+    delay(50);
+
+    Serial.print("[DOBOT] Starting project: ");
+    Serial.println(name);
+
+    return startProgram();
+}
 
 static bool readRobotStatus(uint16_t &status)
 {
@@ -253,8 +323,7 @@ static bool readRobotStatus(uint16_t &status)
         MODBUS_UNIT_ID,
         0x02,
         0x00, 0x00,
-        0x00, 0x0B
-    };
+        0x00, 0x0B};
 
     if (client.write(request, sizeof(request)) != sizeof(request))
     {
@@ -281,13 +350,13 @@ static bool readRobotStatus(uint16_t &status)
         header[3] != 0 ||
         header[6] != MODBUS_UNIT_ID ||
         responseLength < 3 ||
-        responseLength > 10)
+        responseLength > 5)
     {
         client.stop();
         return false;
     }
 
-    uint8_t response[9] = {};
+    uint8_t response[4] = {};
     size_t remaining = responseLength - 1;
 
     if (!readExact(client, response, remaining))
@@ -298,8 +367,21 @@ static bool readRobotStatus(uint16_t &status)
 
     client.stop();
 
-    if (response[0] != 0x02 || response[1] < 2)
+    // Check for Modbus exception.
+    if (response[0] == 0x82)
+    {
+        Serial.print("[MODBUS] Status exception: ");
+        Serial.println(response[1]);
         return false;
+    }
+
+    // Normal response must contain two data bytes.
+    if (response[0] != 0x02 ||
+        response[1] != 2 ||
+        responseLength != 5)
+    {
+        return false;
+    }
 
     status =
         (uint16_t)response[2] |
@@ -309,6 +391,57 @@ static bool readRobotStatus(uint16_t &status)
 
     return true;
 }
+
+static bool enableRobot()
+{
+    return pulseRobotCoil(ENABLE_COIL, "Enable");
+}
+
+static bool stopRobot()
+{
+    return pulseRobotCoil(STOP_COIL, "Stop");
+}
+
+static bool resetRobot()
+{
+    uint16_t status = 0;
+
+    if (!readRobotStatus(status))
+    {
+        Serial.println("[DOBOT] Cannot read robot status");
+        return false;
+    }
+
+    bool alarm = status & (1 << 8);
+    bool collision = status & (1 << 9);
+
+    if (alarm || collision)
+    {
+        Serial.println("[DOBOT] Alarm detected. Clearing alarms...");
+
+        return pulseRobotCoil(
+            RESET_COIL,
+            "Clear alarm");
+    }
+
+    bool enabled = status & (1 << 7);
+
+    if (!enabled)
+    {
+        Serial.println("[DOBOT] Robot is disabled. Enabling before homing...");
+        return enableRobot();
+    }
+
+    Serial.println("[DOBOT] No alarms detected. Starting Home project...");
+
+    return selectAndStartProject(
+        HOME_PROJECT,
+        "Home");
+}
+
+// ============================================================
+// Read robot status
+// ============================================================
 
 // ============================================================
 // Status text
@@ -328,25 +461,45 @@ static const char *getRobotStatusText(uint16_t status)
     bool collision = status & (1 << 9);
     bool dragMode = status & (1 << 10);
 
-    if (alarm) return "Alarm";
-    if (collision) return "Collision";
-    if (safety) return "Safety posture";
-    if (safeSkin) return "SafeSkin pause";
-    if (running) return "Running";
-    if (paused) return "Paused";
-    if (dragMode) return "Drag mode";
-    if (idleIndicator || idle) return "Idle";
-    if (stopped) return "Stopped";
-    if (powered) return "Powered";
+    if (alarm)
+        return "Alarm";
+    if (collision)
+        return "Collision";
+    if (safety)
+        return "Safety posture";
+    if (safeSkin)
+        return "SafeSkin pause";
+    if (running)
+        return "Running";
+    if (paused)
+        return "Paused";
+    if (dragMode)
+        return "Drag mode";
+    if (idleIndicator || idle)
+        return "Idle";
+    if (stopped)
+        return "Stopped";
+    if (powered)
+        return "Powered";
 
     return "Unknown";
 }
 
 static void updateRobotStatus()
 {
-    uint16_t status = 0;
+    // Do not overwrite temporary messages.
+    if (statusCooldownActive())
+        return;
 
-    if (readRobotStatus(status))
+    uint16_t status = 0;
+    bool success = readRobotStatus(status);
+
+    // Check again because a button may have been pressed
+    // while the Modbus request was in progress.
+    if (statusCooldownActive())
+        return;
+
+    if (success)
     {
         const char *text = getRobotStatusText(status);
 
@@ -366,49 +519,38 @@ static void updateRobotStatus()
 // Enable and start program
 // ============================================================
 
-static bool isRobotEnabled()
+static bool tryGetRobotEnabled(bool &enabled)
 {
     uint16_t status = 0;
 
     if (!readRobotStatus(status))
         return false;
 
-    return (status & (1 << 7)) != 0;
+    enabled = (status & (1 << 7)) != 0;
+    return true;
 }
 
-static bool enableAndStartProgram()
+static bool enableOrStartProgram()
 {
-    if (!isRobotEnabled())
+    bool enabled = false;
+
+    if (!tryGetRobotEnabled(enabled))
     {
-        Serial.println("[DOBOT] Enabling robot");
-
-        if (!enableRobot())
-            return false;
-
-        unsigned long startTime = millis();
-        bool ready = false;
-
-        while (millis() - startTime < 10000)
-        {
-            if (isRobotEnabled())
-            {
-                ready = true;
-                break;
-            }
-
-            delay(200);
-        }
-
-        if (!ready)
-        {
-            Serial.println("[DOBOT] Enable timeout");
-            return false;
-        }
+        Serial.println("[DOBOT] Cannot determine robot enabled state");
+        return false;
     }
 
-    Serial.println("[DOBOT] Starting default project");
+    if (!enabled)
+    {
+        Serial.println("[DOBOT] Robot is not enabled. Enabling...");
+        return enableRobot();
+    }
 
-    return startProgram();
+    Serial.println("[DOBOT] Robot already enabled. Starting main project...");
+
+    return selectAndStartProject(
+        MAIN_PROJECT,
+        "Main");
 }
 
 // ============================================================
@@ -419,50 +561,45 @@ static void processRobotCommand(RobotCommand command)
 {
     switch (command)
     {
-        case RobotCommand::Start:
-        {
-            bool success = enableAndStartProgram();
+    case RobotCommand::Start:
+    {
+        bool success = enableOrStartProgram();
 
-            Serial.println(
-                success
-                    ? "[DOBOT] Program start completed"
-                    : "[DOBOT] Program start failed"
-            );
+        Serial.println(
+            success
+                ? "[DOBOT] Start command completed"
+                : "[DOBOT] Start command failed");
 
-            setLabel(startLabel, "Start");
-            break;
-        }
-
-        case RobotCommand::Stop:
-        {
-            bool success = stopRobot();
-
-            Serial.println(
-                success
-                    ? "[DOBOT] Stop completed"
-                    : "[DOBOT] Stop failed"
-            );
-
-            setLabel(stopLabel, "Stop");
-            break;
-        }
-
-        case RobotCommand::Reset:
-        {
-            bool success = resetRobot();
-
-            Serial.println(
-                success
-                    ? "[DOBOT] Alarm reset completed"
-                    : "[DOBOT] Alarm reset failed"
-            );
-
-            setLabel(resetLabel, "Reset");
-            break;
-        }
+        setLabel(startLabel, "Start");
+        break;
     }
 
-    updateRobotStatus();
+    case RobotCommand::Stop:
+    {
+        bool success = stopRobot();
+
+        Serial.println(
+            success
+                ? "[DOBOT] Stop completed"
+                : "[DOBOT] Stop failed");
+
+        setLabel(stopLabel, "Stop");
+        break;
+    }
+
+    case RobotCommand::Reset:
+    {
+        bool success = resetRobot();
+
+        Serial.println(
+            success
+                ? "[DOBOT] Alarm reset completed"
+                : "[DOBOT] Alarm reset failed");
+
+        setLabel(resetLabel, "Reset");
+        break;
+    }
+    }
 }
 
 // ============================================================
@@ -523,8 +660,7 @@ bool dobot_init()
         ETH_SCK,
         ETH_MISO,
         ETH_MOSI,
-        ETH_CS
-    );
+        ETH_CS);
 
     Ethernet.init(ETH_CS);
 
@@ -533,8 +669,7 @@ bool dobot_init()
         localIP,
         zeroIP,
         zeroIP,
-        subnet
-    );
+        subnet);
 
     Ethernet.setRetransmissionTimeout(300);
     Ethernet.setRetransmissionCount(1);
@@ -554,8 +689,7 @@ bool dobot_init()
 
     commandQueue = xQueueCreate(
         COMMAND_QUEUE_LENGTH,
-        sizeof(RobotCommand)
-    );
+        sizeof(RobotCommand));
 
     if (commandQueue == nullptr)
     {
@@ -571,8 +705,7 @@ bool dobot_init()
         8192,
         nullptr,
         1,
-        nullptr
-    );
+        nullptr);
 
     if (result != pdPASS)
     {
@@ -585,31 +718,19 @@ bool dobot_init()
     return true;
 }
 
-static bool enqueueCommand(
-    RobotCommand command,
-    lv_obj_t *label,
-    const char *pendingText)
+static bool enqueueCommand(RobotCommand command, const char *message)
 {
     if (commandQueue == nullptr)
         return false;
 
     if (xQueueSend(commandQueue, &command, 0) != pdPASS)
-    {
-        Serial.println("[HMI] Command queue full");
-
-        if (lvgl_port_lock(-1))
-        {
-            lv_label_set_text(label, "Busy");
-            lvgl_port_unlock();
-        }
-
         return false;
-    }
 
-    if (lvgl_port_lock(-1))
+    // Called from an LVGL callback: do not acquire the LVGL lock.
+    if (message != nullptr && statusLabel != nullptr)
     {
-        lv_label_set_text(label, pendingText);
-        lvgl_port_unlock();
+        lv_label_set_text(statusLabel, message);
+        lastLabelMessageTime = millis();
     }
 
     return true;
@@ -617,27 +738,119 @@ static bool enqueueCommand(
 
 bool dobot_start()
 {
-    return enqueueCommand(
-        RobotCommand::Start,
-        startLabel,
-        "Starting..."
-    );
+    if (!enqueueCommand(RobotCommand::Start, "Starting..."))
+        return false;
+
+    if (startLabel)
+        lv_label_set_text(startLabel, "Starting...");
+
+    return true;
 }
 
 bool dobot_stop()
 {
-    return enqueueCommand(
-        RobotCommand::Stop,
-        stopLabel,
-        "Stopping..."
-    );
+    if (!enqueueCommand(RobotCommand::Stop, "Stopping..."))
+        return false;
+
+    if (stopLabel)
+        lv_label_set_text(stopLabel, "Stopping...");
+
+    return true;
 }
 
 bool dobot_reset()
 {
-    return enqueueCommand(
-        RobotCommand::Reset,
-        resetLabel,
-        "Resetting..."
-    );
+    if (!enqueueCommand(RobotCommand::Reset, "Resetting..."))
+        return false;
+
+    if (resetLabel)
+        lv_label_set_text(resetLabel, "Resetting...");
+
+    return true;
+}
+
+// ============================================================
+// TCP message server
+// ============================================================
+
+static EthernetServer messageServer(6001);
+static EthernetClient messageClient;
+String incomingMessage;
+
+void robotMessagesInit()
+{
+    messageServer.begin();
+
+    Serial.println("[TCP] Message server started on port 6001");
+}
+
+static void showBoxPopup(const char *message)
+{
+    if (lvgl_port_lock(-1))
+    {
+        lv_obj_set_width(objects.popup, LV_PCT(72));
+        lv_label_set_text(objects.popup_title, message);
+        lvgl_port_unlock();
+    }
+}
+
+bool dobot_send_message(const char *message)
+{
+    if (!messageClient || !messageClient.connected())
+        return false;
+
+    messageClient.println(message);
+    return true;
+}
+
+void robotMessagesUpdate()
+{
+    // Accept a new client if there is no active connection.
+    if (!messageClient || !messageClient.connected())
+    {
+        messageClient.stop();
+        messageClient = messageServer.available();
+
+        if (messageClient)
+            Serial.println("[TCP] Dobot connected");
+    }
+
+    if (!messageClient)
+        return;
+
+    while (messageClient.available())
+    {
+        char c = messageClient.read();
+
+        if (c == '\n')
+        {
+            incomingMessage.trim();
+
+            if (incomingMessage.length() > 0)
+            {
+                Serial.print("[DOBOT MESSAGE] ");
+                Serial.println(incomingMessage);
+
+                if(incomingMessage == "TAKE KEYCHAIN"){
+                    showBoxPopup("Take your present!");
+                }
+                dobot_start();
+                break;
+            }
+
+            incomingMessage = "";
+        }
+        else if (incomingMessage.length() < 128)
+        {
+            incomingMessage += c;
+        }
+    }
+
+    if (!messageClient.connected())
+    {
+        messageClient.stop();
+        incomingMessage = "";
+
+        Serial.println("[TCP] Dobot disconnected");
+    }
 }

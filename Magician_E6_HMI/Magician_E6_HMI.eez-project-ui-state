@@ -2,7 +2,9 @@
   "navigation": {
     "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/0",
     "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/0",
-    "subnavigationSelectedItems": {}
+    "subnavigationSelectedItems": {
+      "variables-tab/sub-navigation/selected-item": "Global"
+    }
   },
   "layoutModel": {
     "rootEditor": {
@@ -188,22 +190,9 @@
               "type": "tabset",
               "id": "EDITORS",
               "weight": 52.74139378673384,
-              "selected": 1,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
               "children": [
-                {
-                  "type": "tab",
-                  "id": "#34b29d0f-341b-4c12-ba30-568d8dafe066",
-                  "name": "Settings",
-                  "component": "editor",
-                  "config": {
-                    "objectPath": "[Magician_E6_HMI.eez-project]:/settings",
-                    "subObjectPath": "[Magician_E6_HMI.eez-project]:/settings",
-                    "permanent": false
-                  },
-                  "icon": "material:settings"
-                },
                 {
                   "type": "tab",
                   "id": "#5d4174cb-0398-4633-a9ee-726c0a00f446",
@@ -1092,10 +1081,10 @@
       },
       "transform": {
         "translate": {
-          "x": -137.78833333333333,
-          "y": -198.52599914550785
+          "x": -194.60263078546654,
+          "y": -257.24925541457196
         },
-        "scale": 0.33
+        "scale": 0.5
       },
       "timeline": {
         "isEditorActive": false,
@@ -1106,6 +1095,23 @@
     },
     "[Magician_E6_HMI.eez-project]:/lvglStyles/styles[tree-state]": {
       "0": {}
+    },
+    "[Magician_E6_HMI.eez-project]:/userPages/1[flow-state]": {
+      "selectionFront": {},
+      "selectionBack": {},
+      "transform": {
+        "translate": {
+          "x": -112,
+          "y": -200
+        },
+        "scale": 0.33
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
     }
   },
   "activeOutputSection": 0,
@@ -1127,7 +1133,7 @@
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 0.33,
+  "flowZoom": 0.5,
   "implementationLanguage": "C",
   "openDialogDefaultPath": "C:\\Users\\duart\\OneDrive\\Documentos\\PlatformIO\\Projects\\TFT_Magician_E6_HMI\\src\\ui"
 }
