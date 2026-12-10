@@ -30,6 +30,12 @@ static void stop_clicked(lv_event_t *event)
         dobot_stop();
 }
 
+static void disable_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
+        dobot_disable();
+}
+
 static void reset_clicked(lv_event_t *event)
 {
     if (lv_event_get_code(event) == LV_EVENT_CLICKED)
@@ -116,6 +122,12 @@ void setup()
             nullptr);
 
         lv_obj_add_event_cb(
+            objects.disable,
+            disable_clicked,
+            LV_EVENT_CLICKED,
+            NULL);
+
+        lv_obj_add_event_cb(
             objects.reset,
             reset_clicked,
             LV_EVENT_CLICKED,
@@ -142,6 +154,7 @@ void setup()
         objects.estado_maquina,
         objects.start_label,
         objects.stop_label,
+        objects.disable_label,
         objects.reset_label);
 
     // Initialize Dobot module and Ethernet.

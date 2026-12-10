@@ -33,10 +33,16 @@ typedef struct _objects_t {
     lv_obj_t *play;
     lv_obj_t *play_label;
     lv_obj_t *estado_maquina;
-    lv_obj_t *popup;
-    lv_obj_t *popup_title;
-    lv_obj_t *popup_btn;
-    lv_obj_t *pupup_label;
+    lv_obj_t *disable;
+    lv_obj_t *disable_label;
+    lv_obj_t *popup_information;
+    lv_obj_t *popup_title_information;
+    lv_obj_t *popup_btn_information;
+    lv_obj_t *pupup_label_information;
+    lv_obj_t *popup_confirmation;
+    lv_obj_t *popup_title_confirmation;
+    lv_obj_t *popup_btn_confirmation;
+    lv_obj_t *pupup_label_confirmation;
 } objects_t;
 
 extern objects_t objects;

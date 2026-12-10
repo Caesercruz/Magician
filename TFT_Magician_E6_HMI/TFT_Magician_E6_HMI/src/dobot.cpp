@@ -30,6 +30,7 @@ static constexpr uint8_t MODBUS_UNIT_ID = 1;
 static constexpr uint16_t START_COIL = 0;
 static constexpr uint16_t STOP_COIL = 1;
 static constexpr uint16_t ENABLE_COIL = 3;
+static constexpr uint16_t DISABLE_COIL = 4;
 static constexpr uint16_t RESET_COIL = 5;
 
 // ============================================================
@@ -39,10 +40,16 @@ static constexpr uint16_t RESET_COIL = 5;
 static lv_obj_t *statusLabel = nullptr;
 static lv_obj_t *startLabel = nullptr;
 static lv_obj_t *stopLabel = nullptr;
+static lv_obj_t *disableLabel = nullptr;
 static lv_obj_t *resetLabel = nullptr;
 
 static unsigned long lastLabelMessageTime = 0;
 static const unsigned long LABEL_COOLDOWN = 2000;
+
+static constexpr unsigned long INACTIVITY_TIMEOUT = 5UL * 60UL * 1000UL;
+
+static unsigned long inactiveSince = 0;
+static bool inactivityTimerStarted = false;
 
 // ============================================================
 // Command queue
@@ -57,7 +64,8 @@ enum class RobotCommand : uint8_t
 {
     Start,
     Stop,
-    Reset
+    Reset,
+    Disable
 };
 
 static QueueHandle_t commandQueue = nullptr;
@@ -397,6 +405,12 @@ static bool enableRobot()
     return pulseRobotCoil(ENABLE_COIL, "Enable");
 }
 
+static bool disableRobot()
+{
+    Serial.println("[DOBOT] Disabling robot...");
+    return pulseRobotCoil(DISABLE_COIL, "Disable");
+}
+
 static bool stopRobot()
 {
     return pulseRobotCoil(STOP_COIL, "Stop");
@@ -515,6 +529,49 @@ static void updateRobotStatus()
     }
 }
 
+static void checkRobotInactivity()
+{
+    uint16_t status = 0;
+
+    if (!readRobotStatus(status))
+        return;
+
+    bool running = status & (1 << 0);
+    bool enabled = status & (1 << 7);
+    bool alarm = status & (1 << 8);
+    bool collision = status & (1 << 9);
+
+    // Reset the timer if the robot is running, disabled,
+    // or reporting an alarm/collision.
+    if (!enabled || running || alarm || collision)
+    {
+        inactivityTimerStarted = false;
+        return;
+    }
+
+    // Start counting inactivity.
+    if (!inactivityTimerStarted)
+    {
+        inactiveSince = millis();
+        inactivityTimerStarted = true;
+
+        Serial.println("[DOBOT] Inactivity timer started.");
+        return;
+    }
+
+    // Five minutes have elapsed.
+    if (millis() - inactiveSince >= INACTIVITY_TIMEOUT)
+    {
+        Serial.println("[DOBOT] Inactive for 5 minutes. Disabling...");
+
+        inactivityTimerStarted = false;
+
+        if (disableRobot())
+            Serial.println("[DOBOT] Automatically disabled.");
+        else
+            Serial.println("[DOBOT] Automatic disable failed.");
+    }
+}
 // ============================================================
 // Enable and start program
 // ============================================================
@@ -599,6 +656,19 @@ static void processRobotCommand(RobotCommand command)
         setLabel(resetLabel, "Reset");
         break;
     }
+
+    case RobotCommand::Disable:
+    {
+
+        bool success = disableRobot();
+
+        Serial.println(
+            success
+                ? "[DOBOT] Alarm disable completed"
+                : "[DOBOT] Alarm disable failed");
+        setLabel(disableLabel, "Disable");
+        break;
+    }
     }
 }
 
@@ -624,7 +694,9 @@ static void robotCommandTask(void *parameter)
         if (millis() - lastStatusPoll >= 1000)
         {
             lastStatusPoll = millis();
+
             updateRobotStatus();
+            checkRobotInactivity();
         }
 
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -639,11 +711,13 @@ void dobot_set_ui_labels(
     lv_obj_t *status,
     lv_obj_t *start,
     lv_obj_t *stop,
+    lv_obj_t *disable,
     lv_obj_t *reset)
 {
     statusLabel = status;
     startLabel = start;
     stopLabel = stop;
+    disableLabel = disable;
     resetLabel = reset;
 }
 
@@ -758,6 +832,17 @@ bool dobot_stop()
     return true;
 }
 
+bool dobot_disable()
+{
+    if (!enqueueCommand(RobotCommand::Disable, "Breaking..."))
+        return false;
+
+    if (disableLabel)
+        lv_label_set_text(disableLabel, "Breaking...");
+
+    return true;
+}
+
 bool dobot_reset()
 {
     if (!enqueueCommand(RobotCommand::Reset, "Resetting..."))
@@ -831,11 +916,26 @@ void robotMessagesUpdate()
                 Serial.print("[DOBOT MESSAGE] ");
                 Serial.println(incomingMessage);
 
-                if(incomingMessage == "TAKE KEYCHAIN"){
+                if (incomingMessage == "NO KEYCHAIN")
+                {
+                    showBoxPopup("There is nothing in the box!");
+                }
+                else if (incomingMessage == "GRAB BOX")
+                {
+                    showBoxPopup("Couldn't grab the box. Please check the robot.");
+                }
+                else if (incomingMessage == "TAKE KEYCHAIN")
+                {
                     showBoxPopup("Take your present!");
                 }
-                dobot_start();
-                break;
+                else if (incomingMessage == "GRAB LID")
+                {
+                    showBoxPopup("Couldn't grab the lid. Please check the robot.");
+                }
+                else if (incomingMessage == "REFILL")
+                {
+                    showBoxPopup("Box refilled:");
+                }
             }
 
             incomingMessage = "";
