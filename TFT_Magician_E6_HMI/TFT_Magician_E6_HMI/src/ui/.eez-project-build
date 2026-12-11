@@ -12,6 +12,9 @@
     "ui.c",
     "ui.h",
     "ui_image_cenfim.c",
+    "ui_image_confirmation.c",
+    "ui_image_information.c",
+    "ui_image_warning.c",
     "vars.h"
   ]
 }

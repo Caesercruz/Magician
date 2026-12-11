@@ -1,7 +1,7 @@
 {
   "navigation": {
     "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/0",
-    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/0",
+    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/3",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
     }
@@ -24,7 +24,7 @@
           },
           {
             "type": "border",
-            "selected": 0,
+            "selected": 2,
             "size": 240,
             "location": "right",
             "children": [
@@ -123,7 +123,7 @@
                 {
                   "type": "tabset",
                   "id": "#786a067b-30a0-4673-a0b7-e8eed5254b93",
-                  "weight": 1,
+                  "weight": 0.6604651162790698,
                   "enableClose": false,
                   "children": [
                     {
@@ -155,7 +155,7 @@
                 {
                   "type": "tabset",
                   "id": "#5422b062-b195-44d8-9c42-a1bf4c122849",
-                  "weight": 1,
+                  "weight": 1.3395348837209302,
                   "enableClose": false,
                   "children": [
                     {
@@ -1071,20 +1071,23 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {
-            "0": {}
-          },
-          "4": {},
-          "5": {},
-          "7": {}
+          "0": {},
+          "3": {
+            "0": {},
+            "1": {
+              "1": {
+                "$selected": true
+              }
+            }
+          }
         }
       },
       "transform": {
         "translate": {
-          "x": -194.60263078546654,
-          "y": -257.24925541457196
+          "x": -210.6889217055798,
+          "y": -430.591807859077
         },
-        "scale": 0.5
+        "scale": 0.9
       },
       "timeline": {
         "isEditorActive": false,
@@ -1120,7 +1123,7 @@
   "searchMatchWholeWord": false,
   "replaceEnabled": false,
   "replaceText": "",
-  "pageRuntimeFrontFace": true,
+  "pageRuntimeFrontFace": false,
   "breakpoints": {},
   "watchExpressions": [],
   "showComponentDescriptions": true,
@@ -1133,7 +1136,7 @@
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 0.5,
+  "flowZoom": 0.9,
   "implementationLanguage": "C",
   "openDialogDefaultPath": "C:\\Users\\duart\\OneDrive\\Documentos\\PlatformIO\\Projects\\TFT_Magician_E6_HMI\\src\\ui"
 }

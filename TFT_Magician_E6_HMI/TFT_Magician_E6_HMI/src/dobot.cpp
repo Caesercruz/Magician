@@ -1,5 +1,5 @@
-
 #include "dobot.h"
+#include "PopupConfig.h"
 
 #include <SPI.h>
 #include <Ethernet.h>
@@ -572,6 +572,7 @@ static void checkRobotInactivity()
             Serial.println("[DOBOT] Automatic disable failed.");
     }
 }
+
 // ============================================================
 // Enable and start program
 // ============================================================
@@ -869,14 +870,110 @@ void robotMessagesInit()
     Serial.println("[TCP] Message server started on port 6001");
 }
 
-static void showBoxPopup(const char *message)
+void showPopup(
+    PopupType type,
+    const char *titleText,
+    const char *description)
 {
-    if (lvgl_port_lock(-1))
+    const uint8_t index = static_cast<uint8_t>(type);
+
+    if (index >= sizeof(popupConfigs) / sizeof(popupConfigs[0]))
+        return;
+
+    const PopupConfig &config = popupConfigs[index];
+
+    const bool isConfirmation =
+        type == PopupType::Confirmation;
+
+    lv_color_t color = lv_color_hex(config.color);
+    lv_color_t secColor = lv_color_hex(config.secColor);
+    if (!lvgl_port_lock(-1))
+        return;
+
+    // Header
+    lv_obj_set_style_bg_color(
+        objects.popup_notification_header,
+        color,
+        LV_PART_MAIN);
+/*
+    lv_img_set_src(
+        objects.popup_notification_icon_header,
+        config.Icon);
+*/
+    lv_label_set_text(
+        objects.popup_type_notification,
+        config.typeLabel);
+/*
+    // Body icon
+    lv_img_set_src(
+        objects.popup_notification_icon_body,
+        config.Icon);
+
+    lv_obj_set_style_img_recolor(
+        objects.popup_notification_icon_body,
+        color,
+        LV_PART_MAIN);
+*/
+        /*
+    lv_obj_set_style_img_recolor_opa(
+        objects.popup_notification_icon_body,
+        LV_OPA_COVER,
+        LV_PART_MAIN);
+*/
+    // Variable text
+    lv_label_set_text(
+        objects.popup_notification_title,
+        titleText);
+
+    lv_label_set_text(
+        objects.popup_notification_text,
+        description);
+
+    // Main button colour
+    lv_obj_set_style_bg_color(
+        objects.popup_notification_btn,
+        color,
+        LV_PART_MAIN);
+
+    lv_obj_set_style_bg_grad_color(
+        objects.popup_notification_btn,
+        secColor,
+        LV_PART_MAIN);
+
+    // Confirmation button layout
+    if (isConfirmation)
     {
-        lv_obj_set_width(objects.popup, LV_PCT(72));
-        lv_label_set_text(objects.popup_title, message);
-        lvgl_port_unlock();
+        lv_obj_clear_flag(
+            objects.popup_notification_cancel,
+            LV_OBJ_FLAG_HIDDEN);
+
+        lv_obj_align(
+            objects.popup_notification_btn,
+            LV_ALIGN_BOTTOM_RIGHT,
+            19,
+            -20);
     }
+    else
+    {
+        lv_obj_add_flag(
+            objects.popup_notification_cancel,
+            LV_OBJ_FLAG_HIDDEN);
+
+        lv_obj_align(
+            objects.popup_notification_btn,
+            LV_ALIGN_BOTTOM_MID,
+            0,
+            -20);
+    }
+
+    // Display popup
+    lv_obj_set_width(
+        objects.popup_notification,
+        LV_PCT(72));
+
+    lv_obj_move_foreground(objects.popup_notification);
+
+    lvgl_port_unlock();
 }
 
 bool dobot_send_message(const char *message)
@@ -918,23 +1015,23 @@ void robotMessagesUpdate()
 
                 if (incomingMessage == "NO KEYCHAIN")
                 {
-                    showBoxPopup("There is nothing in the box!");
+                    showPopup(PopupType::Information, "No Keychain", "There is nothing in the box!");
                 }
                 else if (incomingMessage == "GRAB BOX")
                 {
-                    showBoxPopup("Couldn't grab the box. Please check the robot.");
+                    showPopup(PopupType::Warning, "Couldn't grab the box", "Please check the robot.");
                 }
                 else if (incomingMessage == "TAKE KEYCHAIN")
                 {
-                    showBoxPopup("Take your present!");
+                    showPopup(PopupType::Information, "Take your present", "Your keychain is ready!");
                 }
                 else if (incomingMessage == "GRAB LID")
                 {
-                    showBoxPopup("Couldn't grab the lid. Please check the robot.");
+                    showPopup(PopupType::Warning, "Couldn't grab the lid", "Please check the robot.");
                 }
                 else if (incomingMessage == "REFILL")
                 {
-                    showBoxPopup("Box refilled:");
+                    showPopup(PopupType::Confirmation, "Refill the box", "The box has been refilled:");
                 }
             }
 

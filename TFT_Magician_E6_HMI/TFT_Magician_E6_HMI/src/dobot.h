@@ -2,6 +2,8 @@
 #ifndef DOBOT_H
 #define DOBOT_H
 
+#include "PopupConfig.h"
+
 #include <Arduino.h>
 #include <lvgl.h>
 
@@ -22,6 +24,14 @@ void dobot_set_ui_labels(
     lv_obj_t *disableLabel,
     lv_obj_t *resetLabel
 );
+
+void showPopup(
+    PopupType type,
+    const char *title,
+    const char *description
+);
+
+bool dobot_send_message(const char *message);
 
 void robotMessagesInit();
 void robotMessagesUpdate();

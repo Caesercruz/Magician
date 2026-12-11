@@ -1,4 +1,3 @@
-
 #include <Arduino.h>
 #include <lvgl.h>
 
@@ -48,7 +47,7 @@ static void popup_btn_clicked(lv_event_t *event)
         return;
 
     // Close popup
-    lv_obj_set_width(objects.popup, LV_PCT(0));
+    lv_obj_set_width(objects.popup_notification, LV_PCT(0));
 
     // Notify Dobot
     if (!dobot_send_message("POPUP_CLOSED"))
@@ -134,7 +133,7 @@ void setup()
             nullptr);
 
         lv_obj_add_event_cb(
-            objects.popup_btn,
+            objects.popup_notification_btn,
             popup_btn_clicked,
             LV_EVENT_CLICKED,
             nullptr);
