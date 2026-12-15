@@ -25,6 +25,10 @@ void dobot_set_ui_labels(
     lv_obj_t *resetLabel
 );
 
+void popupOverlayInit();
+void popupOverlayShow(bool show = true);
+
+
 void showPopup(
     PopupType type,
     const char *title,

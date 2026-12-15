@@ -6,6 +6,9 @@
 LV_IMG_DECLARE(img_information);
 LV_IMG_DECLARE(img_warning);
 LV_IMG_DECLARE(img_confirmation);
+LV_IMG_DECLARE(img_success);
+LV_IMG_DECLARE(img_error);
+
 
 struct PopupConfig
 {
@@ -19,7 +22,9 @@ enum class PopupType : uint8_t
 {
     Information,
     Warning,
-    Confirmation
+    Confirmation,
+    Success,
+    Error
 };
 
-extern const PopupConfig popupConfigs[3];
+extern const PopupConfig popupConfigs[5];

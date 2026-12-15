@@ -12,8 +12,13 @@
     "ui.c",
     "ui.h",
     "ui_image_cenfim.c",
+    "ui_image_cenfim_min.c",
+    "ui_image_cog.c",
     "ui_image_confirmation.c",
+    "ui_image_error.c",
     "ui_image_information.c",
+    "ui_image_present.c",
+    "ui_image_success.c",
     "ui_image_warning.c",
     "vars.h"
   ]

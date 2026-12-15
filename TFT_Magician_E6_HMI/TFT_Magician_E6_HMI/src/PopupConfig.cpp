@@ -1,7 +1,7 @@
 #include "PopupConfig.h"
 #include <lvgl.h>
 
-const PopupConfig popupConfigs[3] =
+const PopupConfig popupConfigs[5] =
 {
     // Information
     {
@@ -25,5 +25,19 @@ const PopupConfig popupConfigs[3] =
         &img_confirmation,
         0x07BD3C,
         0x047826
+    },
+        // Success
+    {
+        "Success",
+        &img_success,
+        0x07BD3C,
+        0x047826
+    },
+        //Error
+    {
+        "Error",
+        &img_error,
+        0xB71F00,
+        0x7F1500
     }
 };

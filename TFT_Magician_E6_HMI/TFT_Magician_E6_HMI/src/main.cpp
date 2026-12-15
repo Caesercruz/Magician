@@ -6,6 +6,8 @@
 #include "rgb_lcd_port.h"
 #include "dobot.h"
 
+#include <esp_heap_caps.h>
+
 // ============================================================
 // Display handles
 // ============================================================
@@ -16,6 +18,13 @@ static esp_lcd_touch_handle_t tp_handle = nullptr;
 // ============================================================
 // Button callbacks
 // ============================================================
+
+static void change_screen(lv_event_t *e)
+{
+    Serial.println("FAFAS");
+    ScreensEnum screen = (ScreensEnum)(intptr_t)lv_event_get_user_data(e);
+    loadScreen(screen);
+}
 
 static void start_clicked(lv_event_t *event)
 {
@@ -46,14 +55,21 @@ static void popup_btn_clicked(lv_event_t *event)
     if (lv_event_get_code(event) != LV_EVENT_CLICKED)
         return;
 
-    // Close popup
-    lv_obj_set_width(objects.popup_notification, LV_PCT(0));
-
+    // Close popups
+    lv_obj_add_flag(objects.popup_notification, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
+    popupOverlayShow(false);
     // Notify Dobot
     if (!dobot_send_message("POPUP_CLOSED"))
     {
         Serial.println("[TCP] Failed to notify Dobot");
     }
+}
+
+static void debug_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
+        showPopup(PopupType::Error, "No Keychain", "Fuck you btw UWU");
 }
 
 // ============================================================
@@ -92,7 +108,6 @@ void setup()
         while (true)
             delay(1000);
     }
-
     // LVGL
 
     Serial.println("[INIT] Initializing LVGL");
@@ -107,6 +122,28 @@ void setup()
     if (lvgl_port_lock(-1))
     {
         ui_init();
+
+        popupOverlayInit();
+
+        // Move popups to the top layer
+        lv_obj_set_parent(objects.popup_notification, lv_layer_top());
+        lv_obj_set_parent(objects.popup_result, lv_layer_top());
+
+        // Hide them initially
+        lv_obj_add_flag(objects.popup_notification, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
+
+        lv_obj_add_event_cb(
+            objects.settings_btn,
+            change_screen,
+            LV_EVENT_CLICKED,
+            (void *)(intptr_t)SCREEN_ID_MAIN);
+
+        lv_obj_add_event_cb(
+            objects.home_btn,
+            change_screen,
+            LV_EVENT_CLICKED,
+            (void *)(intptr_t)SCREEN_ID_MENU);
 
         lv_obj_add_event_cb(
             objects.start,
@@ -133,7 +170,19 @@ void setup()
             nullptr);
 
         lv_obj_add_event_cb(
+            objects.debug,
+            debug_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
+
+        lv_obj_add_event_cb(
             objects.popup_notification_btn,
+            popup_btn_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
+
+        lv_obj_add_event_cb(
+            objects.popup_result_btn,
             popup_btn_clicked,
             LV_EVENT_CLICKED,
             nullptr);

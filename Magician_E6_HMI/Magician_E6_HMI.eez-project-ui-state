@@ -1,7 +1,7 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/0",
-    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/3",
+    "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/1",
+    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/7",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
     }
@@ -72,6 +72,7 @@
           },
           {
             "type": "border",
+            "selected": 1,
             "location": "bottom",
             "children": [
               {
@@ -189,7 +190,7 @@
             {
               "type": "tabset",
               "id": "EDITORS",
-              "weight": 52.74139378673384,
+              "weight": 59.18967052537845,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
               "children": [
@@ -210,7 +211,7 @@
             {
               "type": "row",
               "id": "#d0e91c45-ae70-4eb7-9c6f-7e8659b0dde6",
-              "weight": 32.25860621326616,
+              "weight": 25.81032947462155,
               "children": [
                 {
                   "type": "tabset",
@@ -382,7 +383,6 @@
                   "type": "tabset",
                   "id": "#93b73625-a52b-4b88-95f8-0971c2875423",
                   "weight": 1,
-                  "selected": 2,
                   "children": [
                     {
                       "type": "tab",
@@ -452,10 +452,10 @@
                 {
                   "type": "tab",
                   "id": "#728e723c-6990-498f-8dfd-4fea929c8268",
-                  "name": "Main",
+                  "name": "Menu",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/0",
+                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/1",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1071,21 +1071,17 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {},
-          "3": {
+          "1": {},
+          "4": {
             "0": {},
-            "1": {
-              "1": {
-                "$selected": true
-              }
-            }
+            "1": {}
           }
         }
       },
       "transform": {
         "translate": {
-          "x": -210.6889217055798,
-          "y": -430.591807859077
+          "x": -409.76467217108257,
+          "y": -262.4683610615986
         },
         "scale": 0.9
       },
@@ -1101,13 +1097,17 @@
     },
     "[Magician_E6_HMI.eez-project]:/userPages/1[flow-state]": {
       "selectionFront": {},
-      "selectionBack": {},
+      "selectionBack": {
+        "0": {
+          "1": {}
+        }
+      },
       "transform": {
         "translate": {
-          "x": -112,
-          "y": -200
+          "x": -471.66486291486285,
+          "y": -382.29374444999456
         },
-        "scale": 0.33
+        "scale": 1.25
       },
       "timeline": {
         "isEditorActive": false,
@@ -1132,11 +1132,12 @@
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
   "lvglExpandedPropertiesGroup": [
-    "BACKGROUND"
+    "BACKGROUND",
+    "IMAGE"
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
   "flowZoom": 0.9,
   "implementationLanguage": "C",
-  "openDialogDefaultPath": "C:\\Users\\duart\\OneDrive\\Documentos\\PlatformIO\\Projects\\TFT_Magician_E6_HMI\\src\\ui"
+  "openDialogDefaultPath": "C:\\Users\\Utilizador\\Documents\\Magician\\Media\\Present.webp"
 }

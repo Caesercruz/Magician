@@ -42,11 +42,12 @@ static lv_obj_t *startLabel = nullptr;
 static lv_obj_t *stopLabel = nullptr;
 static lv_obj_t *disableLabel = nullptr;
 static lv_obj_t *resetLabel = nullptr;
+static lv_obj_t *popupOverlay = nullptr;
 
 static unsigned long lastLabelMessageTime = 0;
 static const unsigned long LABEL_COOLDOWN = 2000;
 
-static constexpr unsigned long INACTIVITY_TIMEOUT = 5UL * 60UL * 1000UL;
+static constexpr unsigned long INACTIVITY_TIMEOUT = 5 * 60 * 1000;
 
 static unsigned long inactiveSince = 0;
 static bool inactivityTimerStarted = false;
@@ -870,6 +871,48 @@ void robotMessagesInit()
     Serial.println("[TCP] Message server started on port 6001");
 }
 
+void popupOverlayShow(bool show)
+{
+    if (popupOverlay)
+    {
+        if (show)
+        {
+            lv_obj_clear_flag(popupOverlay, LV_OBJ_FLAG_HIDDEN);
+        }
+        else
+        {
+            lv_obj_add_flag(popupOverlay, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+}
+
+void popupOverlayInit()
+{
+    popupOverlay = lv_obj_create(lv_layer_top());
+
+    // Full-screen dimensions
+    lv_obj_set_size(popupOverlay, lv_pct(100), lv_pct(100));
+    lv_obj_set_pos(popupOverlay, 0, 0);
+
+    // Black background with 130/255 opacity
+    lv_obj_set_style_bg_color(
+        popupOverlay, lv_color_black(), LV_PART_MAIN);
+
+    lv_obj_set_style_bg_opa(
+        popupOverlay, 130, LV_PART_MAIN);
+
+    // Remove borders, padding and rounded corners
+    lv_obj_set_style_border_width(popupOverlay, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(popupOverlay, 0, LV_PART_MAIN);
+    lv_obj_set_style_radius(popupOverlay, 0, LV_PART_MAIN);
+
+    // Prevent interaction with objects behind it
+    lv_obj_add_flag(popupOverlay, LV_OBJ_FLAG_CLICKABLE);
+
+    // Hidden until a popup is displayed
+    popupOverlayShow(false);
+}
+
 void showPopup(
     PopupType type,
     const char *titleText,
@@ -882,100 +925,119 @@ void showPopup(
 
     const PopupConfig &config = popupConfigs[index];
 
-    const bool isConfirmation =
-        type == PopupType::Confirmation;
+    const bool isConfirmation = type == PopupType::Confirmation;
+
+    const bool isResult =
+        type == PopupType::Success ||
+        type == PopupType::Error;
+
+    // Select the appropriate popup objects
+    lv_obj_t *popup;
+    lv_obj_t *header;
+    lv_obj_t *headerIcon;
+    lv_obj_t *typeLabel;
+    lv_obj_t *bodyIcon;
+    lv_obj_t *title;
+    lv_obj_t *text;
+    lv_obj_t *button;
+
+    // Finding the popup's objects
+    if (isResult)
+    {
+        popup = objects.popup_result;
+        header = objects.popup_result_header;
+        headerIcon = objects.popup_result_icon_header;
+        typeLabel = objects.popup_type_result;
+        bodyIcon = objects.popup_result_icon_body;
+        title = objects.popup_result_title;
+        text = objects.popup_result_text;
+        button = objects.popup_result_btn;
+    }
+    else
+    {
+        popup = objects.popup_notification;
+        header = objects.popup_notification_header;
+        headerIcon = objects.popup_notification_icon_header;
+        typeLabel = objects.popup_type_notification;
+        bodyIcon = objects.popup_notification_icon_body;
+        title = objects.popup_notification_title;
+        text = objects.popup_notification_text;
+        button = objects.popup_notification_btn;
+    }
 
     lv_color_t color = lv_color_hex(config.color);
     lv_color_t secColor = lv_color_hex(config.secColor);
+
     if (!lvgl_port_lock(-1))
         return;
 
     // Header
     lv_obj_set_style_bg_color(
-        objects.popup_notification_header,
-        color,
-        LV_PART_MAIN);
-/*
+        header, color, LV_PART_MAIN);
+
     lv_img_set_src(
-        objects.popup_notification_icon_header,
-        config.Icon);
-*/
+        headerIcon, config.Icon);
+
     lv_label_set_text(
-        objects.popup_type_notification,
-        config.typeLabel);
-/*
+        typeLabel, config.typeLabel);
+
     // Body icon
     lv_img_set_src(
-        objects.popup_notification_icon_body,
-        config.Icon);
+        bodyIcon, config.Icon);
 
     lv_obj_set_style_img_recolor(
-        objects.popup_notification_icon_body,
-        color,
-        LV_PART_MAIN);
-*/
-        /*
+        bodyIcon, color, LV_PART_MAIN);
+
     lv_obj_set_style_img_recolor_opa(
-        objects.popup_notification_icon_body,
-        LV_OPA_COVER,
-        LV_PART_MAIN);
-*/
+        bodyIcon, LV_OPA_COVER, LV_PART_MAIN);
+
     // Variable text
-    lv_label_set_text(
-        objects.popup_notification_title,
-        titleText);
+    lv_label_set_text(title, titleText);
+    lv_label_set_text(text, description);
 
-    lv_label_set_text(
-        objects.popup_notification_text,
-        description);
-
-    // Main button colour
+    // Main button colours
     lv_obj_set_style_bg_color(
-        objects.popup_notification_btn,
-        color,
-        LV_PART_MAIN);
+        button, color, LV_PART_MAIN);
 
     lv_obj_set_style_bg_grad_color(
-        objects.popup_notification_btn,
-        secColor,
-        LV_PART_MAIN);
+        button, secColor, LV_PART_MAIN);
 
-    // Confirmation button layout
+    // Button layout
     if (isConfirmation)
     {
+        // Notification confirmation: show cancel button
         lv_obj_clear_flag(
             objects.popup_notification_cancel,
             LV_OBJ_FLAG_HIDDEN);
 
-        lv_obj_align(
-            objects.popup_notification_btn,
-            LV_ALIGN_BOTTOM_RIGHT,
-            19,
-            -20);
+        lv_obj_set_pos(
+            button,
+            lv_pct(19),
+            lv_pct(-20));
     }
     else
     {
+        // Information and warning: hide cancel button
         lv_obj_add_flag(
             objects.popup_notification_cancel,
             LV_OBJ_FLAG_HIDDEN);
 
         lv_obj_align(
-            objects.popup_notification_btn,
+            button,
             LV_ALIGN_BOTTOM_MID,
             0,
             -20);
     }
 
     // Display popup
-    lv_obj_set_width(
-        objects.popup_notification,
-        LV_PCT(72));
+    popupOverlayShow();
 
-    lv_obj_move_foreground(objects.popup_notification);
+    lv_obj_clear_flag(popup, LV_OBJ_FLAG_HIDDEN);
+
+    lv_obj_move_foreground(popup);
 
     lvgl_port_unlock();
 }
-
 bool dobot_send_message(const char *message)
 {
     if (!messageClient || !messageClient.connected())
@@ -1015,7 +1077,7 @@ void robotMessagesUpdate()
 
                 if (incomingMessage == "NO KEYCHAIN")
                 {
-                    showPopup(PopupType::Information, "No Keychain", "There is nothing in the box!");
+                    showPopup(PopupType::Warning, "No Keychain", "There is nothing in the box!");
                 }
                 else if (incomingMessage == "GRAB BOX")
                 {
