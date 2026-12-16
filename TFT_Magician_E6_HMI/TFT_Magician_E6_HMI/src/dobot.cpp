@@ -480,10 +480,6 @@ static const char *getRobotStatusText(uint16_t status)
         return "Alarm";
     if (collision)
         return "Collision";
-    if (safety)
-        return "Safety posture";
-    if (safeSkin)
-        return "SafeSkin pause";
     if (running)
         return "Running";
     if (paused)
@@ -496,6 +492,10 @@ static const char *getRobotStatusText(uint16_t status)
         return "Stopped";
     if (powered)
         return "Powered";
+    if (safety)
+        return "Safety posture";
+    if (safeSkin)
+        return "SafeSkin pause";
 
     return "Unknown";
 }
@@ -568,7 +568,13 @@ static void checkRobotInactivity()
         inactivityTimerStarted = false;
 
         if (disableRobot())
+        {
             Serial.println("[DOBOT] Automatically disabled.");
+            showPopup(
+                PopupType::Information,
+                "Inactivity",
+                "Robot disabled after 5 minutes of inactivity.");
+        }
         else
             Serial.println("[DOBOT] Automatic disable failed.");
     }
@@ -1011,22 +1017,29 @@ void showPopup(
             LV_OBJ_FLAG_HIDDEN);
 
         lv_obj_set_pos(
-            button,
+            objects.popup_notification_btn,
             lv_pct(19),
             lv_pct(-20));
+
+        lv_label_set_text(
+            objects.popup_notification_btn_label,
+            "YES");
     }
     else
     {
-        // Information and warning: hide cancel button
         lv_obj_add_flag(
             objects.popup_notification_cancel,
             LV_OBJ_FLAG_HIDDEN);
 
         lv_obj_align(
-            button,
+            objects.popup_notification_btn,
             LV_ALIGN_BOTTOM_MID,
-            0,
-            -20);
+            lv_pct(0),
+            lv_pct(-20));
+
+                    lv_label_set_text(
+            objects.popup_notification_btn_label,
+            "OK");
     }
 
     // Display popup
@@ -1038,13 +1051,31 @@ void showPopup(
 
     lvgl_port_unlock();
 }
+
 bool dobot_send_message(const char *message)
 {
-    if (!messageClient || !messageClient.connected())
-        return false;
+    Serial.println("[TCP SEND] Checking connection...");
 
-    messageClient.println(message);
-    return true;
+    Serial.print("[TCP SEND] Connected: ");
+    Serial.println(messageClient.connected());
+
+    if (!messageClient.connected())
+    {
+        Serial.println("[TCP SEND] Client disconnected!");
+        return false;
+    }
+
+    size_t sent = messageClient.println(message);
+
+    Serial.print("[TCP SEND] Bytes sent: ");
+    Serial.println(sent);
+
+    delay(50);
+
+    Serial.print("[TCP SEND] Connected after send: ");
+    Serial.println(messageClient.connected());
+
+    return sent > 0;
 }
 
 void robotMessagesUpdate()
@@ -1085,7 +1116,7 @@ void robotMessagesUpdate()
                 }
                 else if (incomingMessage == "TAKE KEYCHAIN")
                 {
-                    showPopup(PopupType::Information, "Take your present", "Your keychain is ready!");
+                    showPopup(PopupType::Confirmation, "Take your present", "Your keychain is ready!");
                 }
                 else if (incomingMessage == "GRAB LID")
                 {

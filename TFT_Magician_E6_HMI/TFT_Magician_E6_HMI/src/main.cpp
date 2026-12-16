@@ -60,10 +60,28 @@ static void popup_btn_clicked(lv_event_t *event)
     lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
     popupOverlayShow(false);
     // Notify Dobot
-    if (!dobot_send_message("POPUP_CLOSED"))
-    {
-        Serial.println("[TCP] Failed to notify Dobot");
-    }
+
+    Serial.println("Popup button pressed!");
+
+    bool sent = dobot_send_message("POPUP_CLOSED");
+
+    Serial.println(sent ? "Reply sent successfully" : "Failed to send reply");
+}
+
+static void popup_cancel_btn_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) != LV_EVENT_CLICKED)
+        return;
+
+    // Close popups
+    lv_obj_add_flag(objects.popup_notification, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
+    popupOverlayShow(false);
+    // Notify Dobot
+
+    bool sent = dobot_send_message("POPUP_CANCELED");
+
+    Serial.println(sent ? "Reply sent successfully" : "Failed to send reply");
 }
 
 static void debug_clicked(lv_event_t *event)
@@ -184,6 +202,12 @@ void setup()
         lv_obj_add_event_cb(
             objects.popup_result_btn,
             popup_btn_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
+
+        lv_obj_add_event_cb(
+            objects.popup_notification_cancel,
+            popup_cancel_btn_clicked,
             LV_EVENT_CLICKED,
             nullptr);
 
