@@ -66,7 +66,8 @@ enum class RobotCommand : uint8_t
     Start,
     Stop,
     Reset,
-    Disable
+    Disable,
+    Present
 };
 
 static QueueHandle_t commandQueue = nullptr;
@@ -626,6 +627,25 @@ static void processRobotCommand(RobotCommand command)
 {
     switch (command)
     {
+    case RobotCommand::Present:
+    {
+        bool enabled = false;
+        if (!tryGetRobotEnabled(enabled))
+        {
+            Serial.println("[DOBOT] Cannot determine robot enabled state");
+        }
+
+        if (!enabled)
+        {
+            enableRobot();
+        }
+
+        selectAndStartProject(
+            MAIN_PROJECT,
+            "Main");
+
+        break;
+    }
     case RobotCommand::Start:
     {
         bool success = enableOrStartProgram();
@@ -814,6 +834,14 @@ static bool enqueueCommand(RobotCommand command, const char *message)
         lv_label_set_text(statusLabel, message);
         lastLabelMessageTime = millis();
     }
+
+    return true;
+}
+
+bool dobot_present()
+{
+    if (!enqueueCommand(RobotCommand::Present, "Starting..."))
+        return false;
 
     return true;
 }
@@ -1037,7 +1065,7 @@ void showPopup(
             lv_pct(0),
             lv_pct(-20));
 
-                    lv_label_set_text(
+        lv_label_set_text(
             objects.popup_notification_btn_label,
             "OK");
     }

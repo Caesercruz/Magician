@@ -21,7 +21,6 @@ static esp_lcd_touch_handle_t tp_handle = nullptr;
 
 static void change_screen(lv_event_t *e)
 {
-    Serial.println("FAFAS");
     ScreensEnum screen = (ScreensEnum)(intptr_t)lv_event_get_user_data(e);
     loadScreen(screen);
 }
@@ -30,6 +29,12 @@ static void start_clicked(lv_event_t *event)
 {
     if (lv_event_get_code(event) == LV_EVENT_CLICKED)
         dobot_start();
+}
+
+static void present_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
+        dobot_present();
 }
 
 static void stop_clicked(lv_event_t *event)
@@ -162,6 +167,12 @@ void setup()
             change_screen,
             LV_EVENT_CLICKED,
             (void *)(intptr_t)SCREEN_ID_MENU);
+
+        lv_obj_add_event_cb(
+            objects.present,
+            present_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
 
         lv_obj_add_event_cb(
             objects.start,

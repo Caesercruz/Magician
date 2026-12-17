@@ -44,15 +44,15 @@ typedef struct _objects_t {
     lv_obj_t *home_label_1;
     lv_obj_t *settings_btn;
     lv_obj_t *obj1;
-    lv_obj_t *obj2;
+    lv_obj_t *present;
     lv_obj_t *popup_notification;
     lv_obj_t *popup_notification_header;
-    lv_obj_t *obj3;
+    lv_obj_t *obj2;
     lv_obj_t *popup_type_notification;
     lv_obj_t *popup_notification_icon_header;
     lv_obj_t *popup_notification_body;
     lv_obj_t *popup_notification_icon_body;
-    lv_obj_t *obj4;
+    lv_obj_t *obj3;
     lv_obj_t *popup_notification_title;
     lv_obj_t *popup_notification_text;
     lv_obj_t *popup_notification_btn;
@@ -61,7 +61,7 @@ typedef struct _objects_t {
     lv_obj_t *popup_notification_btn_label_cancel;
     lv_obj_t *popup_result;
     lv_obj_t *popup_result_header;
-    lv_obj_t *obj5;
+    lv_obj_t *obj4;
     lv_obj_t *popup_type_result;
     lv_obj_t *popup_result_icon_header;
     lv_obj_t *popup_result_body;

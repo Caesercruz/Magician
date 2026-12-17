@@ -11,6 +11,7 @@
 bool dobot_init();
 
 // Queue robot commands.
+bool dobot_present();
 bool dobot_start();
 bool dobot_stop();
 bool dobot_disable();

@@ -1513,6 +1513,7 @@
               "hiddenInEditor": false,
               "timeline": [],
               "eventHandlers": [],
+              "identifier": "present",
               "leftUnit": "px",
               "topUnit": "px",
               "widthUnit": "%",
@@ -2407,7 +2408,7 @@
                 }
               ],
               "widgetFlags": "CLICK_FOCUSABLE",
-              "hiddenFlag": false,
+              "hiddenFlag": true,
               "hiddenFlagType": "literal",
               "clickableFlag": true,
               "clickableFlagType": "literal",
