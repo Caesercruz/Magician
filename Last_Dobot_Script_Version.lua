@@ -1,22 +1,89 @@
--- Connect to the ESP32
-function Reset()
-    ToolDO(1, OFF)
-    MovJ(P1) -- Home
-end
+-- ============================================================
+-- Connection and setup
+-- ============================================================
+
+local socket = nil
 
 function ConnectToESP32()
-    local esp32IP = "192.168.200.10"
-    local port = 6001
+    local err
 
-    err, socket = TCPCreate(false, esp32IP, port)
-
-    if err == 0 then err = TCPStart(socket, 5) end
+    err, socket = TCPCreate(false, "192.168.200.10", 6001)
 
     if err ~= 0 then
-        print("Could not connect to ESP32. Error: " .. err)
-    else
-        print("Connected to ESP32")
+        print("Failed to create TCP connection: " .. tostring(err))
+        return false
     end
+
+    err = TCPStart(socket, 5)
+
+    if err ~= 0 then
+        print("Failed to connect to ESP32: " .. tostring(err))
+        return false
+    end
+
+    print("Connected to ESP32")
+    return true
+end
+
+function ReceiveCommand()
+    print("Waiting for command...")
+
+    if socket == nil then
+        print("TCP socket is nil")
+        return nil
+    end
+
+    local err, response = TCPRead(socket, 0, "string")
+
+    if err ~= 0 then
+        print("TCPRead error: " .. tostring(err))
+        return nil
+    end
+
+    response = string.gsub(response, "[\r\n]", "")
+    response = string.gsub(response, "^%s*(.-)%s*$", "%1")
+
+    print("Received command: [" .. response .. "]")
+
+    return response
+end
+
+function GoHome()
+    ToolDO(1, OFF)
+    MovJ(P1)
+end
+
+-- ============================================================
+-- TCP communication
+-- ============================================================
+
+function SendMessage(message)
+    local err = TCPWrite(socket, message .. "\n")
+
+    if err ~= 0 then
+        print("Failed to send: " .. message)
+        return false
+    end
+
+    return true
+end
+
+function ReceiveCommand()
+    print("Waiting for ESP32 command...")
+
+    local err, response = TCPRead(socket, 0, "string")
+
+    if err ~= 0 then
+        print("Failed to receive command")
+        return nil
+    end
+
+    response = string.gsub(response, "[\r\n]", "")
+    response = string.gsub(response, "^%s*(.-)%s*$", "%1")
+
+    print("Command received: [" .. response .. "]")
+
+    return response
 end
 
 function WaitForPopupResponse()
@@ -34,7 +101,7 @@ function WaitForPopupResponse()
 
     print("Received: [" .. response .. "]")
 
-    if response == "POPUP_CLOSED" then
+    if response == "POPUP_CLOSED" or response == "POPUP_CANCELED" then
         local writeErr = TCPWrite(socket, "POPUP_ACK\n")
 
         if writeErr ~= 0 then
@@ -48,140 +115,221 @@ function WaitForPopupResponse()
     return response
 end
 
---------------------------------------------
---------------Check Suction----------------
---------------------------------------------
+-- ============================================================
+-- Check Suction
+-- ============================================================
 
 function CheckSuction(fails)
-    if (fails == nil) then fails = 5 end
+    if fails == nil then fails = 5 end
 
     for i = 1, fails do
         Wait(500)
 
-        if (ToolDI(1) == ON) then return true end
+        if ToolDI(1) == ON then
+            return true
+        end
     end
 
     return false
 end
 
---------------------------------------------
-------------------Open Lid------------------
---------------------------------------------
+-- ============================================================
+-- Open Lid
+-- ============================================================
 
 function OpenLid()
-    MovJ(P9) -- Open Lid
-    MovJ(P10) -- Lift Lid
-    MovJ(P16) -- In-Between
-    MovJ(P11) -- Carry Lid
-    MovJ(P12) -- Drop Lid
+    MovJ(P9)
+    MovJ(P10)
+    MovJ(P16)
+    MovJ(P11)
+    MovJ(P12)
 
     ToolDO(1, OFF)
     Wait(800)
 
-    MovJ(P13) -- Get away from Lid
+    MovJ(P13)
 end
 
---------------------------------------------
-------------------Lift Box------------------
---------------------------------------------
+-- ============================================================
+-- Lift Box
+-- ============================================================
 
-function LiftBox()
+function LiftBox(placeOnly)
+    if placeOnly then
+        MovJ(P5)
+        MovJ(P2)
+
+        ToolDO(1, OFF)
+
+        return true
+    end
+
     MovJ(P4)
     MovJ(P3)
-    MovJ(P2) -- Box
+    MovJ(P2)
 
     ToolDO(1, ON)
 
-    if (not CheckSuction()) then
-        TCPWrite(socket, "GRAB BOX\n")
-        Reset()
+    if not CheckSuction() then
+        SendMessage("GRAB BOX")
+        GoHome()
         return false
     end
 
-    MovJ(P5) -- Lift Box
-    MovJ(P6) -- Give Box
-    TCPWrite(socket, "TAKE KEYCHAIN\n")
-    WaitForPopupResponse()
+    MovJ(P5)
+    MovJ(P6)
 
-    MovJ(P5) -- Lift Box Pos
-    MovJ(P2) -- Box Pos
+    SendMessage("TAKE KEYCHAIN")
+
+    local response = WaitForPopupResponse()
+
+    if response ~= "POPUP_CLOSED" then
+        print("Keychain popup was not confirmed")
+        return false
+    end
+
+    MovJ(P5)
+    MovJ(P2)
 
     ToolDO(1, OFF)
 
     return true
 end
 
----------------------------------------------
-------------------Close Lid------------------
----------------------------------------------
+-- ============================================================
+-- Close Lid
+-- ============================================================
 
-function closeLid()
-    MovJ(P4) -- Get away from Lid
-    MovJ(P11) -- Carry Lid
-    MovJ(P12) -- Drop Lid
+function CloseLid()
+    MovJ(P4)
+    MovJ(P11)
+    MovJ(P12)
+
     ToolDO(1, ON)
-    if (not CheckSuction()) then
-        TCPWrite(socket, "GRAB LID\n")
-        Reset()
+
+    if not CheckSuction() then
+        SendMessage("GRAB LID")
+        GoHome()
+        return false
+    end
+
+    MovJ(P11)
+    MovJ(P16)
+    MovJ(P10)
+
+    MovJ(P14)
+    MovJ(P15)
+
+    ToolDO(1, OFF)
+    MovJ(P7)
+
+    return true
+end
+
+-- ============================================================
+-- Main Program
+-- ============================================================
+
+function Main()
+    GoHome()
+    
+    -- Check if box has a keychain
+    if DI(8) == ON then
+        SendMessage("NO KEYCHAIN")
+
+        local response = WaitForPopupResponse()
+
+        if response == "POPUP_CLOSED" then
+            print("Waiting for refill...")
+
+            while DI(8) == ON do
+                Wait(100)
+            end
+        end
+
         return
     end
 
-    MovJ(P11) -- Lift Lid
-    MovJ(P16) -- In-Between
-    MovJ(P10) -- Carry Lid
+    -- Pick up and open lid
+    MovJ(P7)
+    MovJ(P8)
 
-    MovJ(P14) -- Put Lid
-    MovJ(P15) -- Close Lid
+    ToolDO(1, ON)
 
-    ToolDO(1, OFF)
-    MovJ(P7) -- Prox Lid
-end
+    if not CheckSuction() then
+        SendMessage("GRAB LID")
+        GoHome()
+        return
+    end
 
---------------------------------------------
-----------------Main Program----------------
---------------------------------------------
+    OpenLid()
 
-ConnectToESP32()
+    if not LiftBox(false) then
+        return
+    end
 
-Reset()
+    -- Check if a keychain is available
+    if DI(8) == OFF then
+        CloseLid()
+    else
+        SendMessage("REFILL")
 
--- Check if box has gift
-if (DI(8) == ON) then
-    TCPWrite(socket, "NO KEYCHAIN\n")
-    WaitForPopupResponse()
-    return
-end
+        local response = WaitForPopupResponse()
 
-MovJ(P7) -- Prox Lid
-MovJ(P8) -- Lid Pos
+        if response == "POPUP_CLOSED" then
+            while DI(8) == ON do
+                Wait(100)
+            end
 
-ToolDO(1, ON)
+            CloseLid()
 
-if (not CheckSuction()) then
-    TCPWrite(socket, "GRAB LID\n")
-    Reset()
-    return
-end
-
-OpenLid()
-
-if (not LiftBox()) then return end
-Wait(1000)
-
-if (DI(8) == OFF) then closeLid() end
-
-TCPWrite(socket, "REFILL\n")
-response = WaitForPopupResponse()
-
-if (response == "POPUP_CLOSED") then
-    for i = 0, 9 do
-        if (DI(8) == OFF) then
-            closeLid()
-            break
+        elseif response == "POPUP_CANCELED" then
+            CloseLid()
         end
-        Wait(50)
+    end
+
+    GoHome()
+    SendMessage("END")
+end
+
+-- ============================================================
+-- Command dispatcher
+-- ============================================================
+
+function ExecuteCommand(command)
+
+    if command == "PRESENT" then
+        Main()
+
+    elseif command == "HOME" then
+            print("Home")
+        GoHome()
+
+    elseif command == "OPEN_LID" then
+        OpenLid()
+
+    elseif command == "LIFT_BOX" then
+        LiftBox(false)
+        
+    elseif command == "PUT_BOX" then
+        LiftBox(true)
+
+    elseif command == "CLOSE_LID" then
+        CloseLid()
+
+    else
+        print("Unknown command: " .. tostring(command))
     end
 end
 
-MovJ(P1) -- Home
-TCPWrite(socket, "END\n")
+-- ============================================================
+-- Program entry point
+-- ============================================================
+
+if ConnectToESP32() then
+    local command = ReceiveCommand()
+
+    if command ~= nil then
+        ExecuteCommand(command)
+    end
+end

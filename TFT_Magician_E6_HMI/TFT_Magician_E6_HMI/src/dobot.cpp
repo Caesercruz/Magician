@@ -107,6 +107,10 @@ static bool statusCooldownActive()
 // Modbus TCP helpers
 // ============================================================
 
+static EthernetServer messageServer(6001);
+static EthernetClient messageClient;
+String incomingMessage;
+
 static bool readExact(
     EthernetClient &client,
     uint8_t *buffer,
@@ -302,6 +306,7 @@ static bool selectAndStartProject(
     if (!writeRobotRegister(PROJECT_REGISTER, project))
     {
         Serial.println("[DOBOT] Project selection failed");
+        showPopup(PopupType::Error, "Project selection failed", "Try again.");
         return false;
     }
 
@@ -456,10 +461,6 @@ static bool resetRobot()
 }
 
 // ============================================================
-// Read robot status
-// ============================================================
-
-// ============================================================
 // Status text
 // ============================================================
 
@@ -574,7 +575,7 @@ static void checkRobotInactivity()
             showPopup(
                 PopupType::Information,
                 "Inactivity",
-                "Robot disabled after 5 minutes of inactivity.");
+                "Robot disabled after 5 minutes of inactivity.", PopupBehaviour::Local);
         }
         else
             Serial.println("[DOBOT] Automatic disable failed.");
@@ -619,6 +620,25 @@ static bool enableOrStartProgram()
         "Main");
 }
 
+bool dobot_wait_for_connection(uint32_t timeout)
+{
+    unsigned long startTime = millis();
+
+    while (!messageClient.connected())
+    {
+        if (millis() - startTime >= timeout)
+        {
+            Serial.println("[TCP] Connection timeout");
+            return false;
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+
+    Serial.println("[TCP] Dobot connected");
+    return true;
+}
+
 // ============================================================
 // Command processing
 // ============================================================
@@ -630,19 +650,31 @@ static void processRobotCommand(RobotCommand command)
     case RobotCommand::Present:
     {
         bool enabled = false;
+
         if (!tryGetRobotEnabled(enabled))
         {
             Serial.println("[DOBOT] Cannot determine robot enabled state");
+            break;
         }
 
         if (!enabled)
-        {
             enableRobot();
+
+        if (!selectAndStartProject(MAIN_PROJECT, "Main"))
+            break;
+
+        if (!dobot_wait_for_connection(10000))
+        {
+            Serial.println("[TCP] Lua script failed to connect");
+            break;
         }
 
-        selectAndStartProject(
-            MAIN_PROJECT,
-            "Main");
+        Serial.println("[DOBOT] Sending PRESENT...");
+        bool success = dobot_send_message("PUT_BOX");
+
+        Serial.println(success
+                           ? "[DOBOT] PRESENT sent successfully"
+                           : "[DOBOT] Failed to send PRESENT");
 
         break;
     }
@@ -714,6 +746,8 @@ static void robotCommandTask(void *parameter)
 
     while (true)
     {
+        robotMessagesUpdate();
+
         if (xQueueReceive(commandQueue, &command, 0) == pdPASS)
         {
             processRobotCommand(command);
@@ -894,15 +928,17 @@ bool dobot_reset()
 // TCP message server
 // ============================================================
 
-static EthernetServer messageServer(6001);
-static EthernetClient messageClient;
-String incomingMessage;
-
 void robotMessagesInit()
 {
     messageServer.begin();
+    Serial.print("[TCP] Ethernet link: ");
+    Serial.println(Ethernet.linkStatus() == LinkON ? "ON" : "OFF");
 
-    Serial.println("[TCP] Message server started on port 6001");
+    Serial.print("[TCP] ESP32 IP: ");
+    Serial.println(Ethernet.localIP());
+
+    Serial.print("[TCP] Server port: ");
+    Serial.println(6001);
 }
 
 void popupOverlayShow(bool show)
@@ -950,8 +986,10 @@ void popupOverlayInit()
 void showPopup(
     PopupType type,
     const char *titleText,
-    const char *description)
+    const char *description,
+    PopupBehaviour behaviour)
 {
+    currentPopupBehaviour = behaviour;
     const uint8_t index = static_cast<uint8_t>(type);
 
     if (index >= sizeof(popupConfigs) / sizeof(popupConfigs[0]))
@@ -1082,14 +1120,20 @@ void showPopup(
 
 bool dobot_send_message(const char *message)
 {
-    Serial.println("[TCP SEND] Checking connection...");
+    Serial.println("[TCP SEND] Attempting to send message...");
+
+    Serial.print("[TCP SEND] Message: ");
+    Serial.println(message);
+
+    Serial.print("[TCP SEND] Client valid: ");
+    Serial.println((bool)messageClient);
 
     Serial.print("[TCP SEND] Connected: ");
     Serial.println(messageClient.connected());
 
-    if (!messageClient.connected())
+    if (!messageClient || !messageClient.connected())
     {
-        Serial.println("[TCP SEND] Client disconnected!");
+        Serial.println("[TCP SEND] ERROR: No connected client");
         return false;
     }
 
@@ -1097,11 +1141,6 @@ bool dobot_send_message(const char *message)
 
     Serial.print("[TCP SEND] Bytes sent: ");
     Serial.println(sent);
-
-    delay(50);
-
-    Serial.print("[TCP SEND] Connected after send: ");
-    Serial.println(messageClient.connected());
 
     return sent > 0;
 }
@@ -1111,11 +1150,26 @@ void robotMessagesUpdate()
     // Accept a new client if there is no active connection.
     if (!messageClient || !messageClient.connected())
     {
-        messageClient.stop();
-        messageClient = messageServer.available();
+        static unsigned long lastDebug = 0;
 
-        if (messageClient)
-            Serial.println("[TCP] Dobot connected");
+        if (millis() - lastDebug >= 2000)
+        {
+            lastDebug = millis();
+
+            Serial.print("[TCP] Server running, client connected: ");
+            Serial.println(messageClient.connected());
+        }
+
+        EthernetClient newClient = messageServer.accept();
+
+        if (newClient)
+        {
+            messageClient = newClient;
+
+            Serial.println("[TCP] Dobot connected!");
+            Serial.print("[TCP] Client IP: ");
+            Serial.println(messageClient.remoteIP());
+        }
     }
 
     if (!messageClient)
@@ -1134,7 +1188,19 @@ void robotMessagesUpdate()
                 Serial.print("[DOBOT MESSAGE] ");
                 Serial.println(incomingMessage);
 
-                if (incomingMessage == "NO KEYCHAIN")
+                if (incomingMessage == "POPUP_ACK")
+                {
+                    Serial.println("[TCP] Popup acknowledgement received");
+
+                    lvgl_port_lock(-1);
+
+                    lv_obj_add_flag(objects.popup_notification, LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
+                    popupOverlayShow(false);
+
+                    lvgl_port_unlock();
+                }
+                else if (incomingMessage == "NO KEYCHAIN")
                 {
                     showPopup(PopupType::Warning, "No Keychain", "There is nothing in the box!");
                 }

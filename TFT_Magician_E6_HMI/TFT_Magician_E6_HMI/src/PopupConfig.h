@@ -9,6 +9,11 @@ LV_IMG_DECLARE(img_confirmation);
 LV_IMG_DECLARE(img_success);
 LV_IMG_DECLARE(img_error);
 
+enum class PopupBehaviour
+{
+    Local,
+    Remote
+};
 
 struct PopupConfig
 {

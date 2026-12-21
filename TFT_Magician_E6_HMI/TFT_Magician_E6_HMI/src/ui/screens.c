@@ -100,11 +100,12 @@ void create_screen_main() {
                     // cenfim
                     lv_obj_t *obj = lv_img_create(parent_obj);
                     objects.cenfim = obj;
-                    lv_obj_set_pos(obj, -515, 195);
+                    lv_obj_set_pos(obj, LV_PCT(12), LV_PCT(-5));
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_img_set_src(obj, &img_cenfim);
-                    lv_img_set_zoom(obj, 120);
+                    lv_img_set_zoom(obj, 350);
                     lv_obj_clear_flag(obj, LV_OBJ_FLAG_GESTURE_BUBBLE);
+                    lv_obj_set_style_align(obj, LV_ALIGN_BOTTOM_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
                 }
                 {
                     // estado_maquina_label
@@ -344,12 +345,13 @@ void create_screen_menu() {
             // present
             lv_obj_t *obj = lv_btn_create(parent_obj);
             objects.present = obj;
-            lv_obj_set_pos(obj, 195, 164);
+            lv_obj_set_pos(obj, LV_PCT(0), LV_PCT(0));
             lv_obj_set_size(obj, LV_PCT(40), LV_PCT(40));
             lv_obj_set_style_bg_img_src(obj, &img_present, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_bg_grad_dir(obj, LV_GRAD_DIR_VER, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_bg_grad_color(obj, lv_color_hex(0x2e0043), LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_bg_color(obj, lv_color_hex(0x0088f4), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
         }
         {
             lv_obj_t *obj = lv_img_create(parent_obj);
@@ -563,7 +565,7 @@ void create_screen_menu() {
                             lv_obj_set_pos(obj, LV_PCT(1), 0);
                             lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                             lv_img_set_src(obj, &img_cenfim_min);
-                            lv_img_set_zoom(obj, 170);
+                            lv_img_set_zoom(obj, 270);
                             lv_img_set_size_mode(obj, LV_IMG_SIZE_MODE_REAL);
                             lv_obj_set_style_align(obj, LV_ALIGN_BOTTOM_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
                         }

@@ -55,22 +55,31 @@ static void reset_clicked(lv_event_t *event)
         dobot_reset();
 }
 
+static unsigned long lastPopupButtonPress = 0;
+static constexpr unsigned long POPUP_BUTTON_COOLDOWN = 2000;
+
 static void popup_btn_clicked(lv_event_t *event)
 {
     if (lv_event_get_code(event) != LV_EVENT_CLICKED)
         return;
 
-    // Close popups
+    unsigned long now = millis();
+
+    if (now - lastPopupButtonPress < POPUP_BUTTON_COOLDOWN)
+        return;
+
+    lastPopupButtonPress = now;
+
+    if (currentPopupBehaviour == PopupBehaviour::Remote)
+    {
+        dobot_send_message("POPUP_CLOSED");
+        return;
+    }
+
+    // Local popup: close immediately.
     lv_obj_add_flag(objects.popup_notification, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
     popupOverlayShow(false);
-    // Notify Dobot
-
-    Serial.println("Popup button pressed!");
-
-    bool sent = dobot_send_message("POPUP_CLOSED");
-
-    Serial.println(sent ? "Reply sent successfully" : "Failed to send reply");
 }
 
 static void popup_cancel_btn_clicked(lv_event_t *event)
@@ -78,15 +87,22 @@ static void popup_cancel_btn_clicked(lv_event_t *event)
     if (lv_event_get_code(event) != LV_EVENT_CLICKED)
         return;
 
-    // Close popups
+    if (currentPopupBehaviour == PopupBehaviour::Remote)
+    {
+        unsigned long now = millis();
+
+        if (now - lastPopupButtonPress < POPUP_BUTTON_COOLDOWN)
+            return;
+
+        lastPopupButtonPress = now;
+
+        dobot_send_message("POPUP_CANCELED");
+        return;
+    }
+
     lv_obj_add_flag(objects.popup_notification, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
     popupOverlayShow(false);
-    // Notify Dobot
-
-    bool sent = dobot_send_message("POPUP_CANCELED");
-
-    Serial.println(sent ? "Reply sent successfully" : "Failed to send reply");
 }
 
 static void debug_clicked(lv_event_t *event)

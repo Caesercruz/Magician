@@ -23,18 +23,18 @@ void dobot_set_ui_labels(
     lv_obj_t *startLabel,
     lv_obj_t *stopLabel,
     lv_obj_t *disableLabel,
-    lv_obj_t *resetLabel
-);
+    lv_obj_t *resetLabel);
 
 void popupOverlayInit();
 void popupOverlayShow(bool show = true);
 
+static PopupBehaviour currentPopupBehaviour = PopupBehaviour::Local;
 
 void showPopup(
     PopupType type,
-    const char *title,
-    const char *description
-);
+    const char *titleText,
+    const char *description,
+    PopupBehaviour behaviour = PopupBehaviour::Remote);
 
 bool dobot_send_message(const char *message);
 
