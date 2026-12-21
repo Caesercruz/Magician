@@ -38,10 +38,6 @@ static constexpr uint16_t RESET_COIL = 5;
 // ============================================================
 
 static lv_obj_t *statusLabel = nullptr;
-static lv_obj_t *startLabel = nullptr;
-static lv_obj_t *stopLabel = nullptr;
-static lv_obj_t *disableLabel = nullptr;
-static lv_obj_t *resetLabel = nullptr;
 static lv_obj_t *popupOverlay = nullptr;
 
 static unsigned long lastLabelMessageTime = 0;
@@ -63,11 +59,14 @@ static constexpr uint16_t HOME_PROJECT = 1;
 
 enum class RobotCommand : uint8_t
 {
-    Start,
     Stop,
     Reset,
     Disable,
-    Present
+    Present,
+    Home,
+    OpenBox,
+    CloseBox,
+    PutBox
 };
 
 static QueueHandle_t commandQueue = nullptr;
@@ -306,7 +305,7 @@ static bool selectAndStartProject(
     if (!writeRobotRegister(PROJECT_REGISTER, project))
     {
         Serial.println("[DOBOT] Project selection failed");
-        showPopup(PopupType::Error, "Project selection failed", "Try again.");
+        showPopup(PopupType::Error, "Seleção de projeto falhou", "Tente outra vez.", PopupBehaviour::Local);
         return false;
     }
 
@@ -449,15 +448,9 @@ static bool resetRobot()
 
     if (!enabled)
     {
-        Serial.println("[DOBOT] Robot is disabled. Enabling before homing...");
+        Serial.println("[DOBOT] Enabling robot...");
         return enableRobot();
     }
-
-    Serial.println("[DOBOT] No alarms detected. Starting Home project...");
-
-    return selectAndStartProject(
-        HOME_PROJECT,
-        "Home");
 }
 
 // ============================================================
@@ -479,27 +472,27 @@ static const char *getRobotStatusText(uint16_t status)
     bool dragMode = status & (1 << 10);
 
     if (alarm)
-        return "Alarm";
+        return "Alarme ligado";
     if (collision)
-        return "Collision";
+        return "Colisão detectada";
     if (running)
-        return "Running";
+        return "A executar";
     if (paused)
-        return "Paused";
+        return "Em pausa";
     if (dragMode)
-        return "Drag mode";
+        return "Modo livre";
     if (idleIndicator || idle)
-        return "Idle";
+        return "Inativo";
     if (stopped)
-        return "Stopped";
+        return "Parado";
     if (powered)
-        return "Powered";
+        return "Ligado";
     if (safety)
-        return "Safety posture";
+        return "Postura de segurança";
     if (safeSkin)
-        return "SafeSkin pause";
+        return "Pausa SafeSkin";
 
-    return "Unknown";
+    return "Desconhecido";
 }
 
 static void updateRobotStatus()
@@ -528,7 +521,7 @@ static void updateRobotStatus()
     else
     {
         Serial.println("[DOBOT] Status read failed");
-        setLabel(statusLabel, "Disconnected");
+        setLabel(statusLabel, "Desconectado");
     }
 }
 
@@ -574,8 +567,8 @@ static void checkRobotInactivity()
             Serial.println("[DOBOT] Automatically disabled.");
             showPopup(
                 PopupType::Information,
-                "Inactivity",
-                "Robot disabled after 5 minutes of inactivity.", PopupBehaviour::Local);
+                "Inatividade",
+                "Robô bloqueado por inatividade.", PopupBehaviour::Local);
         }
         else
             Serial.println("[DOBOT] Automatic disable failed.");
@@ -670,7 +663,7 @@ static void processRobotCommand(RobotCommand command)
         }
 
         Serial.println("[DOBOT] Sending PRESENT...");
-        bool success = dobot_send_message("PUT_BOX");
+        bool success = dobot_send_message("PRESENT");
 
         Serial.println(success
                            ? "[DOBOT] PRESENT sent successfully"
@@ -678,19 +671,130 @@ static void processRobotCommand(RobotCommand command)
 
         break;
     }
-    case RobotCommand::Start:
+    case RobotCommand::Home:
     {
-        bool success = enableOrStartProgram();
+        bool enabled = false;
 
-        Serial.println(
-            success
-                ? "[DOBOT] Start command completed"
-                : "[DOBOT] Start command failed");
+        if (!tryGetRobotEnabled(enabled))
+        {
+            Serial.println("[DOBOT] Cannot determine robot enabled state");
+            break;
+        }
 
-        setLabel(startLabel, "Start");
+        if (!enabled)
+            enableRobot();
+
+        if (!selectAndStartProject(MAIN_PROJECT, "Main"))
+            break;
+
+        if (!dobot_wait_for_connection(10000))
+        {
+            Serial.println("[TCP] Lua script failed to connect");
+            break;
+        }
+
+        Serial.println("[DOBOT] Sending HOME...");
+        bool success = dobot_send_message("HOME");
+
+        Serial.println(success
+                           ? "[DOBOT] HOME sent successfully"
+                           : "[DOBOT] Failed to send HOME");
+
         break;
     }
+    case RobotCommand::OpenBox:
+    {
+        bool enabled = false;
 
+        if (!tryGetRobotEnabled(enabled))
+        {
+            Serial.println("[DOBOT] Cannot determine robot enabled state");
+            break;
+        }
+
+        if (!enabled)
+            enableRobot();
+
+        if (!selectAndStartProject(MAIN_PROJECT, "Main"))
+            break;
+
+        if (!dobot_wait_for_connection(10000))
+        {
+            Serial.println("[TCP] Lua script failed to connect");
+            break;
+        }
+
+        Serial.println("[DOBOT] Sending OPEN_BOX...");
+        bool success = dobot_send_message("OPEN_BOX");
+
+        Serial.println(success
+                           ? "[DOBOT] OPEN_BOX sent successfully"
+                           : "[DOBOT] Failed to send OPEN_BOX");
+
+        break;
+    }
+    case RobotCommand::CloseBox:
+    {
+        bool enabled = false;
+
+        if (!tryGetRobotEnabled(enabled))
+        {
+            Serial.println("[DOBOT] Cannot determine robot enabled state");
+            break;
+        }
+
+        if (!enabled)
+            enableRobot();
+
+        if (!selectAndStartProject(MAIN_PROJECT, "Main"))
+            break;
+
+        if (!dobot_wait_for_connection(10000))
+        {
+            Serial.println("[TCP] Lua script failed to connect");
+            break;
+        }
+
+        Serial.println("[DOBOT] Sending CLOSE_BOX...");
+        bool success = dobot_send_message("CLOSE_BOX");
+
+        Serial.println(success
+                           ? "[DOBOT] CLOSE_BOX sent successfully"
+                           : "[DOBOT] Failed to send CLOSE_BOX");
+
+        break;
+    }
+    case RobotCommand::PutBox:
+    {
+        bool enabled = false;
+
+        if (!tryGetRobotEnabled(enabled))
+        {
+            Serial.println("[DOBOT] Cannot determine robot enabled state");
+            break;
+        }
+
+        if (!enabled)
+            enableRobot();
+
+        if (!selectAndStartProject(MAIN_PROJECT, "Main"))
+            break;
+
+        if (!dobot_wait_for_connection(10000))
+        {
+            Serial.println("[TCP] Lua script failed to connect");
+            break;
+        }
+
+        Serial.println("[DOBOT] Sending PUT_BOX...");
+        bool success = dobot_send_message("PUT_BOX");
+
+        Serial.println(success
+                           ? "[DOBOT] PUT_BOX sent successfully"
+                           : "[DOBOT] Failed to send PUT_BOX");
+
+        break;
+    }
     case RobotCommand::Stop:
     {
         bool success = stopRobot();
@@ -699,8 +803,6 @@ static void processRobotCommand(RobotCommand command)
             success
                 ? "[DOBOT] Stop completed"
                 : "[DOBOT] Stop failed");
-
-        setLabel(stopLabel, "Stop");
         break;
     }
 
@@ -712,8 +814,6 @@ static void processRobotCommand(RobotCommand command)
             success
                 ? "[DOBOT] Alarm reset completed"
                 : "[DOBOT] Alarm reset failed");
-
-        setLabel(resetLabel, "Reset");
         break;
     }
 
@@ -726,7 +826,6 @@ static void processRobotCommand(RobotCommand command)
             success
                 ? "[DOBOT] Alarm disable completed"
                 : "[DOBOT] Alarm disable failed");
-        setLabel(disableLabel, "Disable");
         break;
     }
     }
@@ -770,17 +869,9 @@ static void robotCommandTask(void *parameter)
 // ============================================================
 
 void dobot_set_ui_labels(
-    lv_obj_t *status,
-    lv_obj_t *start,
-    lv_obj_t *stop,
-    lv_obj_t *disable,
-    lv_obj_t *reset)
+    lv_obj_t *status)
 {
     statusLabel = status;
-    startLabel = start;
-    stopLabel = stop;
-    disableLabel = disable;
-    resetLabel = reset;
 }
 
 bool dobot_init()
@@ -880,13 +971,34 @@ bool dobot_present()
     return true;
 }
 
-bool dobot_start()
+bool dobot_home()
 {
-    if (!enqueueCommand(RobotCommand::Start, "Starting..."))
+    if (!enqueueCommand(RobotCommand::Home, "Homing..."))
         return false;
 
-    if (startLabel)
-        lv_label_set_text(startLabel, "Starting...");
+    return true;
+}
+
+bool dobot_open_box()
+{
+    if (!enqueueCommand(RobotCommand::OpenBox, "Opening box..."))
+        return false;
+
+    return true;
+}
+
+bool dobot_close_box()
+{
+    if (!enqueueCommand(RobotCommand::CloseBox, "Closing box..."))
+        return false;
+
+    return true;
+}
+
+bool dobot_put_box()
+{
+    if (!enqueueCommand(RobotCommand::PutBox, "Putting box..."))
+        return false;
 
     return true;
 }
@@ -895,10 +1007,6 @@ bool dobot_stop()
 {
     if (!enqueueCommand(RobotCommand::Stop, "Stopping..."))
         return false;
-
-    if (stopLabel)
-        lv_label_set_text(stopLabel, "Stopping...");
-
     return true;
 }
 
@@ -906,10 +1014,6 @@ bool dobot_disable()
 {
     if (!enqueueCommand(RobotCommand::Disable, "Breaking..."))
         return false;
-
-    if (disableLabel)
-        lv_label_set_text(disableLabel, "Breaking...");
-
     return true;
 }
 
@@ -917,10 +1021,6 @@ bool dobot_reset()
 {
     if (!enqueueCommand(RobotCommand::Reset, "Resetting..."))
         return false;
-
-    if (resetLabel)
-        lv_label_set_text(resetLabel, "Resetting...");
-
     return true;
 }
 
@@ -1202,23 +1302,23 @@ void robotMessagesUpdate()
                 }
                 else if (incomingMessage == "NO KEYCHAIN")
                 {
-                    showPopup(PopupType::Warning, "No Keychain", "There is nothing in the box!");
+                    showPopup(PopupType::Warning, "Sem Porta-Chaves", "A caixa está vazia!");
                 }
                 else if (incomingMessage == "GRAB BOX")
                 {
-                    showPopup(PopupType::Warning, "Couldn't grab the box", "Please check the robot.");
+                    showPopup(PopupType::Warning, "Não foi possível agarrar a caixa", "Por favor, verifique o robô.");
                 }
                 else if (incomingMessage == "TAKE KEYCHAIN")
                 {
-                    showPopup(PopupType::Confirmation, "Take your present", "Your keychain is ready!");
+                    showPopup(PopupType::Confirmation, "Tire o seu presente", "O seu porta-chaves está entregue!");
                 }
                 else if (incomingMessage == "GRAB LID")
                 {
-                    showPopup(PopupType::Warning, "Couldn't grab the lid", "Please check the robot.");
+                    showPopup(PopupType::Warning, "Não foi possível agarrar a tampa", "Por favor, verifique o robô.");
                 }
                 else if (incomingMessage == "REFILL")
                 {
-                    showPopup(PopupType::Confirmation, "Refill the box", "The box has been refilled:");
+                    showPopup(PopupType::Confirmation, "Reabastece a caixa", "A caixa foi reabastecida:");
                 }
             }
 

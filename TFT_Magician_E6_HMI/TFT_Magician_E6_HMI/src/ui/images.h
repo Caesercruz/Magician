@@ -16,6 +16,11 @@ extern const lv_img_dsc_t img_success;
 extern const lv_img_dsc_t img_error;
 extern const lv_img_dsc_t img_present;
 extern const lv_img_dsc_t img_cog;
+extern const lv_img_dsc_t img_reset;
+extern const lv_img_dsc_t img_lock;
+extern const lv_img_dsc_t img_home;
+extern const lv_img_dsc_t img_open_box;
+extern const lv_img_dsc_t img_put_box;
 
 #ifndef EXT_IMG_DESC_T
 #define EXT_IMG_DESC_T
@@ -25,7 +30,7 @@ typedef struct _ext_img_desc_t {
 } ext_img_desc_t;
 #endif
 
-extern const ext_img_desc_t images[9];
+extern const ext_img_desc_t images[14];
 
 #ifdef __cplusplus
 }

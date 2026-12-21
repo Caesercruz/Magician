@@ -1,7 +1,6 @@
 -- ============================================================
 -- Connection and setup
 -- ============================================================
-
 local socket = nil
 
 function ConnectToESP32()
@@ -111,7 +110,6 @@ function WaitForPopupResponse()
 
         print("Popup acknowledgement sent")
     end
-
     return response
 end
 
@@ -125,11 +123,8 @@ function CheckSuction(fails)
     for i = 1, fails do
         Wait(500)
 
-        if ToolDI(1) == ON then
-            return true
-        end
+        if ToolDI(1) == ON then return true end
     end
-
     return false
 end
 
@@ -232,7 +227,7 @@ end
 
 function Main()
     GoHome()
-    
+
     -- Check if box has a keychain
     if DI(8) == ON then
         SendMessage("NO KEYCHAIN")
@@ -242,9 +237,7 @@ function Main()
         if response == "POPUP_CLOSED" then
             print("Waiting for refill...")
 
-            while DI(8) == ON do
-                Wait(100)
-            end
+            while DI(8) == ON do Wait(100) end
         end
 
         return
@@ -264,9 +257,7 @@ function Main()
 
     OpenLid()
 
-    if not LiftBox(false) then
-        return
-    end
+    if not LiftBox(false) then return end
 
     -- Check if a keychain is available
     if DI(8) == OFF then
@@ -277,9 +268,7 @@ function Main()
         local response = WaitForPopupResponse()
 
         if response == "POPUP_CLOSED" then
-            while DI(8) == ON do
-                Wait(100)
-            end
+            while DI(8) == ON do Wait(100) end
 
             CloseLid()
 
@@ -302,7 +291,7 @@ function ExecuteCommand(command)
         Main()
 
     elseif command == "HOME" then
-            print("Home")
+        print("Home")
         GoHome()
 
     elseif command == "OPEN_LID" then
@@ -310,7 +299,7 @@ function ExecuteCommand(command)
 
     elseif command == "LIFT_BOX" then
         LiftBox(false)
-        
+
     elseif command == "PUT_BOX" then
         LiftBox(true)
 
@@ -329,7 +318,5 @@ end
 if ConnectToESP32() then
     local command = ReceiveCommand()
 
-    if command ~= nil then
-        ExecuteCommand(command)
-    end
+    if command ~= nil then ExecuteCommand(command) end
 end

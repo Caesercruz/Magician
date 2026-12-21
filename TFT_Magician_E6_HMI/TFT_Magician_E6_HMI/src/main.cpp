@@ -25,16 +25,34 @@ static void change_screen(lv_event_t *e)
     loadScreen(screen);
 }
 
-static void start_clicked(lv_event_t *event)
-{
-    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
-        dobot_start();
-}
-
 static void present_clicked(lv_event_t *event)
 {
     if (lv_event_get_code(event) == LV_EVENT_CLICKED)
         dobot_present();
+}
+
+static void home_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
+        dobot_home();
+}
+
+static void open_box_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
+        dobot_open_box();
+}
+
+static void close_box_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
+        dobot_close_box();
+}
+
+static void put_box_clicked(lv_event_t *event)
+{
+    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
+        dobot_put_box();
 }
 
 static void stop_clicked(lv_event_t *event)
@@ -103,12 +121,6 @@ static void popup_cancel_btn_clicked(lv_event_t *event)
     lv_obj_add_flag(objects.popup_notification, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(objects.popup_result, LV_OBJ_FLAG_HIDDEN);
     popupOverlayShow(false);
-}
-
-static void debug_clicked(lv_event_t *event)
-{
-    if (lv_event_get_code(event) == LV_EVENT_CLICKED)
-        showPopup(PopupType::Error, "No Keychain", "Fuck you btw UWU");
 }
 
 // ============================================================
@@ -190,9 +202,27 @@ void setup()
             LV_EVENT_CLICKED,
             nullptr);
 
-        lv_obj_add_event_cb(
-            objects.start,
-            start_clicked,
+            lv_obj_add_event_cb(
+            objects.go_home_btn,
+            home_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
+
+            lv_obj_add_event_cb(
+            objects.open_box_btn,
+            open_box_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
+
+            lv_obj_add_event_cb(
+            objects.close_box_btn,
+            close_box_clicked,
+            LV_EVENT_CLICKED,
+            nullptr);
+
+            lv_obj_add_event_cb(
+            objects.put_box_btn,
+            put_box_clicked,
             LV_EVENT_CLICKED,
             nullptr);
 
@@ -211,12 +241,6 @@ void setup()
         lv_obj_add_event_cb(
             objects.reset,
             reset_clicked,
-            LV_EVENT_CLICKED,
-            nullptr);
-
-        lv_obj_add_event_cb(
-            objects.debug,
-            debug_clicked,
             LV_EVENT_CLICKED,
             nullptr);
 
@@ -240,7 +264,7 @@ void setup()
 
         lv_label_set_text(
             objects.estado_maquina,
-            "Connecting...");
+            "A ligar...");
 
         lvgl_port_unlock();
     }
@@ -250,11 +274,7 @@ void setup()
     // Give Dobot module the UI label references.
 
     dobot_set_ui_labels(
-        objects.estado_maquina,
-        objects.start_label,
-        objects.stop_label,
-        objects.disable_label,
-        objects.reset_label);
+        objects.estado_maquina);
 
     // Initialize Dobot module and Ethernet.
 
@@ -266,7 +286,7 @@ void setup()
         {
             lv_label_set_text(
                 objects.estado_maquina,
-                "Communication error");
+                "Erro de comunicação");
 
             lvgl_port_unlock();
         }

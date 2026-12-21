@@ -1,7 +1,8 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/0",
-    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/10",
+    "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/1",
+    "selectedFontObject": "[Magician_E6_HMI.eez-project]:/fonts/1",
+    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/12",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
     }
@@ -195,10 +196,10 @@
                 {
                   "type": "tab",
                   "id": "#5d4174cb-0398-4633-a9ee-726c0a00f446",
-                  "name": "Main",
+                  "name": "Menu",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/0",
+                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/1",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1070,18 +1071,21 @@
       "selectionBack": {
         "0": {
           "2": {
-            "4": {
-              "$selected": true
+            "0": {},
+            "2": {
+              "1": {},
+              "2": {}
             }
-          }
+          },
+          "3": {}
         }
       },
       "transform": {
         "translate": {
-          "x": -229.568115763449,
-          "y": -198.54687825011476
+          "x": -451.29073931043706,
+          "y": -304.556577981434
         },
-        "scale": 0.5
+        "scale": 0.9
       },
       "timeline": {
         "isEditorActive": false,
@@ -1102,10 +1106,10 @@
       },
       "transform": {
         "translate": {
-          "x": -211.60545065975992,
-          "y": -170.64375823359882
+          "x": -403.03817836423104,
+          "y": -236.46111842986562
         },
-        "scale": 0.5
+        "scale": 0.8
       },
       "timeline": {
         "isEditorActive": false,
@@ -1130,11 +1134,13 @@
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
   "lvglExpandedPropertiesGroup": [
-    "MISCELLANEOUS"
+    "TEXT",
+    "MISCELLANEOUS",
+    "POSITION AND SIZE"
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 0.5,
+  "flowZoom": 0.8,
   "implementationLanguage": "C",
-  "openDialogDefaultPath": "C:\\Users\\Formando\\Documents\\Magician\\Media\\Icons\\resized\\padlock.png"
+  "openDialogDefaultPath": "C:\\Users\\Utilizador\\Documents\\Magician\\Media\\ARLRDBD.TTF"
 }
