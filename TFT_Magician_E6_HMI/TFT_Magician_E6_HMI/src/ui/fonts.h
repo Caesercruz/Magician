@@ -7,8 +7,11 @@
 extern "C" {
 #endif
 
-extern const lv_font_t ui_font_aerial;
+extern const lv_font_t ui_font_aerial_30;
 extern const lv_font_t ui_font_aerials_32;
+extern const lv_font_t ui_font_aerials_24;
+extern const lv_font_t ui_font_aerials_36;
+extern const lv_font_t ui_font_aerials_22;
 
 #ifndef EXT_FONT_DESC_T
 #define EXT_FONT_DESC_T

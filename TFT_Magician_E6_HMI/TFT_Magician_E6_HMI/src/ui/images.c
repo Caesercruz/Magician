@@ -1,6 +1,6 @@
 #include "images.h"
 
-const ext_img_desc_t images[14] = {
+const ext_img_desc_t images[15] = {
     { "cenfim", &img_cenfim },
     { "warning", &img_warning },
     { "confirmation", &img_confirmation },
@@ -15,4 +15,5 @@ const ext_img_desc_t images[14] = {
     { "Home", &img_home },
     { "Open Box", &img_open_box },
     { "Put Box", &img_put_box },
+    { "Close Box", &img_close_box },
 };

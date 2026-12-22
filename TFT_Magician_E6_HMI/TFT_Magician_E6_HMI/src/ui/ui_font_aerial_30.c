@@ -18,11 +18,11 @@
     #include "lvgl.h"
 #endif
 
-#ifndef UI_FONT_AERIAL
-#define UI_FONT_AERIAL 1
+#ifndef UI_FONT_AERIAL_30
+#define UI_FONT_AERIAL_30 1
 #endif
 
-#if UI_FONT_AERIAL
+#if UI_FONT_AERIAL_30
 
 /*-----------------
  *    BITMAPS
@@ -4498,9 +4498,9 @@ extern const lv_font_t montserrat_30;
 
 /*Initialize a public general font descriptor*/
 #if LVGL_VERSION_MAJOR >= 8
-const lv_font_t ui_font_aerial = {
+const lv_font_t ui_font_aerial_30 = {
 #else
-lv_font_t ui_font_aerial = {
+lv_font_t ui_font_aerial_30 = {
 #endif
     .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,    /*Function pointer to get glyph's data*/
     .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,    /*Function pointer to get glyph's bitmap*/
@@ -4520,4 +4520,4 @@ lv_font_t ui_font_aerial = {
     .user_data = NULL,
 };
 
-#endif /*#if UI_FONT_AERIAL*/
+#endif /*#if UI_FONT_AERIAL_30*/

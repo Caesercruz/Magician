@@ -451,6 +451,7 @@ static bool resetRobot()
         Serial.println("[DOBOT] Enabling robot...");
         return enableRobot();
     }
+    return true;
 }
 
 // ============================================================
@@ -981,7 +982,7 @@ bool dobot_home()
 
 bool dobot_open_box()
 {
-    if (!enqueueCommand(RobotCommand::OpenBox, "Opening box..."))
+    if (!enqueueCommand(RobotCommand::OpenBox, "A Abrir a Caixa..."))
         return false;
 
     return true;
@@ -989,7 +990,7 @@ bool dobot_open_box()
 
 bool dobot_close_box()
 {
-    if (!enqueueCommand(RobotCommand::CloseBox, "Closing box..."))
+    if (!enqueueCommand(RobotCommand::CloseBox, "A Fechar a Caixa..."))
         return false;
 
     return true;
@@ -997,7 +998,7 @@ bool dobot_close_box()
 
 bool dobot_put_box()
 {
-    if (!enqueueCommand(RobotCommand::PutBox, "Putting box..."))
+    if (!enqueueCommand(RobotCommand::PutBox, "A Guardar a Caixa..."))
         return false;
 
     return true;
@@ -1005,21 +1006,21 @@ bool dobot_put_box()
 
 bool dobot_stop()
 {
-    if (!enqueueCommand(RobotCommand::Stop, "Stopping..."))
+    if (!enqueueCommand(RobotCommand::Stop, "A Parar..."))
         return false;
     return true;
 }
 
 bool dobot_disable()
 {
-    if (!enqueueCommand(RobotCommand::Disable, "Breaking..."))
+    if (!enqueueCommand(RobotCommand::Disable, "A Bloquear a Máquina..."))
         return false;
     return true;
 }
 
 bool dobot_reset()
 {
-    if (!enqueueCommand(RobotCommand::Reset, "Resetting..."))
+    if (!enqueueCommand(RobotCommand::Reset, "A Repor a Máquina..."))
         return false;
     return true;
 }
@@ -1256,8 +1257,8 @@ void robotMessagesUpdate()
         {
             lastDebug = millis();
 
-            Serial.print("[TCP] Server running, client connected: ");
-            Serial.println(messageClient.connected());
+            // Serial.print("[TCP] Server running, client connected: ");
+            // Serial.println(messageClient.connected());
         }
 
         EthernetClient newClient = messageServer.accept();

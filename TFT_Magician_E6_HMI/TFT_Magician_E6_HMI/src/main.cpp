@@ -188,7 +188,7 @@ void setup()
             objects.settings_btn,
             change_screen,
             LV_EVENT_CLICKED,
-            (void *)(intptr_t)SCREEN_ID_MAIN);
+            (void *)(intptr_t)SCREEN_ID_MANAGE);
 
         lv_obj_add_event_cb(
             objects.home_btn,

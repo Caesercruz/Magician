@@ -1,8 +1,8 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/1",
-    "selectedFontObject": "[Magician_E6_HMI.eez-project]:/fonts/1",
-    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/12",
+    "selectedUserPageObject": "[Magician_E6_HMI.eez-project]:/userPages/0",
+    "selectedFontObject": "[Magician_E6_HMI.eez-project]:/fonts/3",
+    "selectedBitmapObject": "[Magician_E6_HMI.eez-project]:/bitmaps/14",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
     }
@@ -196,16 +196,15 @@
                 {
                   "type": "tab",
                   "id": "#5d4174cb-0398-4633-a9ee-726c0a00f446",
-                  "name": "Menu",
+                  "name": "Manage",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/1",
+                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/0",
                     "permanent": false
                   },
                   "icon": "svg:page"
                 }
-              ],
-              "active": true
+              ]
             },
             {
               "type": "row",
@@ -225,7 +224,8 @@
                       "enableClose": false,
                       "icon": "svg:properties"
                     }
-                  ]
+                  ],
+                  "active": true
                 },
                 {
                   "type": "tabset",
@@ -451,10 +451,10 @@
                 {
                   "type": "tab",
                   "id": "#728e723c-6990-498f-8dfd-4fea929c8268",
-                  "name": "Menu",
+                  "name": "Manage",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/1",
+                    "objectPath": "[Magician_E6_HMI.eez-project]:/userPages/0",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1070,22 +1070,21 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "2": {
+          "1": {
             "0": {},
-            "2": {
-              "1": {},
-              "2": {}
-            }
+            "1": {}
           },
-          "3": {}
+          "2": {
+            "$selected": true
+          }
         }
       },
       "transform": {
         "translate": {
-          "x": -451.29073931043706,
-          "y": -304.556577981434
+          "x": -351.2321212121212,
+          "y": -201.28847837351805
         },
-        "scale": 0.9
+        "scale": 0.67
       },
       "timeline": {
         "isEditorActive": false,
@@ -1101,15 +1100,19 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "1": {}
+          "0": {},
+          "1": {
+            "$selected": true
+          },
+          "2": {}
         }
       },
       "transform": {
         "translate": {
-          "x": -403.03817836423104,
-          "y": -236.46111842986562
+          "x": -301.7787627192526,
+          "y": -224.98055071597707
         },
-        "scale": 0.8
+        "scale": 0.67
       },
       "timeline": {
         "isEditorActive": false,
@@ -1125,7 +1128,7 @@
   "searchMatchWholeWord": false,
   "replaceEnabled": false,
   "replaceText": "",
-  "pageRuntimeFrontFace": false,
+  "pageRuntimeFrontFace": true,
   "breakpoints": {},
   "watchExpressions": [],
   "showComponentDescriptions": true,
@@ -1133,14 +1136,10 @@
   "selectedStylePropertyName": "",
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
-  "lvglExpandedPropertiesGroup": [
-    "TEXT",
-    "MISCELLANEOUS",
-    "POSITION AND SIZE"
-  ],
+  "lvglExpandedPropertiesGroup": [],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 0.8,
+  "flowZoom": 0.67,
   "implementationLanguage": "C",
-  "openDialogDefaultPath": "C:\\Users\\Utilizador\\Documents\\Magician\\Media\\ARLRDBD.TTF"
+  "openDialogDefaultPath": "C:\\Users\\Formando\\Documents\\Magician\\Media\\ARLRDBD.TTF"
 }
